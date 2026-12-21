@@ -1,3 +1,4 @@
+import { resolveAccess } from './access/policy.ts'
 import type { Express } from 'express'
 import { z } from 'zod'
 import { rentalStates, type Rental } from '../shared/model.ts'
@@ -7,8 +8,7 @@ import { line, body, id, day, param } from './validation.ts'
 
 export function installRentals(app: Express, db: Store) {
   app.use(['/api/kits', '/api/rentals'], (_req, res, next) => {
-    admin(res)
-    if (!db.options.rentalsEnabled) return denied()
+    if (!resolveAccess(db, admin(res)).unrestricted || !db.options.rentalsEnabled) return denied()
     next()
   })
   const kit = z.object({ name: line(100, 2), serial: line(100, 2), notes: body(1000).default('') })

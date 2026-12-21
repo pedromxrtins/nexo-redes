@@ -18,14 +18,6 @@ export const body = (max: number, min = 0) =>
     .min(min, 'Preencha o texto.')
     .max(max, 'Texto muito longo.')
     .regex(/^[^\0]*$/)
-export const companyInput = z.object({
-  name: line(100, 2),
-  email: z.union([z.literal(''), z.email().max(180)]).default(''),
-  phone: line(35).default(''),
-  doc: line(35).default(''),
-  retention: z.int().min(7).max(3650).default(180),
-})
-export const unitInput = z.object({ name: line(100, 2), address: line(200).default('') })
 export const assetInput = z.object({
   unitId: id,
   name: line(100, 2),

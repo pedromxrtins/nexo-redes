@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import {
   Activity,
-  Building2,
   Check,
   ChevronRight,
   ExternalLink,
   FileArchive,
   HardDrive,
   KeyRound,
-  MapPin,
   Monitor,
   Network,
   Pencil,
@@ -22,11 +20,10 @@ import {
   Wifi,
   type LucideIcon,
 } from 'lucide-react'
-import { kinds, type Asset, type Company, type Kind, type Unit } from '../shared/model.ts'
-import { AssetForm, CompanyForm, RegistrationAction } from './Registration.tsx'
+import { kinds, type Asset, type Kind } from '../shared/model.ts'
+import { AssetForm, RegistrationAction } from './Registration.tsx'
 import { api, errText, match, personName, stamp, text, usePortal } from './portal.tsx'
 import {
-  Avatar,
   Badge,
   Button,
   Confirm,
@@ -59,221 +56,7 @@ const icons: Record<Kind, LucideIcon> = {
   Outro: HardDrive,
 }
 
-function UnitForm({ companyId, unit }: { companyId: number; unit?: Unit }) {
-  const p = usePortal()
-  return (
-    <FormModal
-      title={unit ? 'Editar unidade' : 'Nova unidade'}
-      onSave={(fd) =>
-        p.mutate(
-          unit ? '/units/' + unit.id : '/companies/' + companyId + '/units',
-          { name: text(fd, 'name'), address: text(fd, 'address') },
-          unit ? 'PUT' : 'POST',
-          'Unidade salva.',
-        )
-      }
-    >
-      <Field label="Nome da unidade" full>
-        <input
-          name="name"
-          placeholder="Matriz, filial..."
-          required
-          maxLength={100}
-          minLength={2}
-          defaultValue={unit?.name}
-        />
-      </Field>
-      <Field label="Endereço" full>
-        <input name="address" maxLength={200} defaultValue={unit?.address} />
-      </Field>
-    </FormModal>
-  )
-}
-function CompanyView({ c }: { c: Company }) {
-  const p = usePortal(),
-    admin = p.me.role === 'admin'
-  const units = p.units.filter((u) => u.companyId === c.id),
-    [unit, setUnit] = useState('')
-  const matches = (uid: number) => (unit ? +unit === uid : p.company(uid)?.id === c.id)
-  const tickets = p.tickets.filter((t) => matches(t.unitId)),
-    assets = p.assets.filter((a) => matches(a.unitId))
-  return (
-    <>
-      <Heading
-        title={c.name}
-        subtitle={
-          (units.length === 1 ? '1 unidade' : units.length + ' unidades') +
-          ' · ' +
-          (assets.length === 1 ? '1 equipamento' : assets.length + ' equipamentos')
-        }
-        back={() => p.go('companies')}
-      >
-        {admin && (
-          <Button variant="secondary" icon={Pencil} onClick={() => p.show(<CompanyForm company={c} />)}>
-            Editar
-          </Button>
-        )}
-        <Button icon={Plus} onClick={() => p.show(<TicketForm unitId={+unit || units[0]?.id} />)}>
-          Novo chamado
-        </Button>
-      </Heading>
-      <div className="two-columns">
-        <Surface title="Dados do cliente">
-          <Details
-            rows={[
-              ['E-mail', c.email],
-              ['Telefone', c.phone],
-              ['Identificação', c.doc],
-              ['Retenção', c.retention + ' dias'],
-            ]}
-          />
-        </Surface>
-        <Surface
-          title="Unidades"
-          tools={
-            admin && (
-              <Button variant="ghost" icon={Plus} onClick={() => p.show(<UnitForm companyId={c.id} />)}>
-                Adicionar
-              </Button>
-            )
-          }
-        >
-          {units.map((u) => (
-            <div key={u.id} className="list-btn">
-              <MapPin size={17} />
-              <span>
-                <strong>{u.name}</strong>
-                <small>{u.address || 'Sem endereço'}</small>
-              </span>
-              {admin && (
-                <IconButton
-                  icon={Pencil}
-                  label={'Editar ' + u.name}
-                  onClick={() => p.show(<UnitForm companyId={c.id} unit={u} />)}
-                />
-              )}
-            </div>
-          ))}
-        </Surface>
-      </div>
-      <Surface
-        title="Equipamentos"
-        tools={
-          <div className="actions">
-            <Select
-              label="Filtrar unidade"
-              value={unit}
-              onChange={setUnit}
-              options={[['', 'Todas as unidades'], ...units.map((u) => [u.id, u.name] as const)]}
-            />
-            <Button
-              icon={Plus}
-              variant="secondary"
-              onClick={() => p.show(<AssetForm unitId={+unit || units[0]?.id} />)}
-            >
-              Equipamento
-            </Button>
-          </div>
-        }
-      >
-        <Paginate key={unit} items={assets} limit={6} render={(part) => <AssetTable rows={part} />} />
-      </Surface>
-      <Surface
-        title="Chamados recentes"
-        tools={<More onClick={() => p.go('tickets', undefined, 'co:' + c.id)} />}
-      >
-        <TicketsTable tickets={tickets.slice(0, 4)} />
-      </Surface>
-    </>
-  )
-}
-export function Companies() {
-  const p = usePortal(),
-    [q, set] = useState('')
-  if (p.route.id) {
-    const c = p.companies.find((c) => c.id === p.route.id)
-    return c ? (
-      <CompanyView c={c} />
-    ) : (
-      <Empty title="Cliente indisponível" detail="Confira seu acesso à empresa." />
-    )
-  }
-  const rows = p.companies.filter((c) =>
-    match(
-      q,
-      c.name,
-      c.doc,
-      c.phone,
-      c.email,
-      ...p.units.filter((u) => u.companyId === c.id).map((u) => u.address + ' ' + u.name),
-    ),
-  )
-  return (
-    <>
-      <Heading title="Clientes" subtitle="Empresas, unidades e histórico de atendimento.">
-        {p.me.role === 'admin' && (
-          <Button icon={Plus} onClick={() => p.show(<CompanyForm />)}>
-            Novo cliente
-          </Button>
-        )}
-      </Heading>
-      <Surface>
-        <div className="toolbar">
-          <SearchBox value={q} set={set} placeholder="Buscar nome, contato ou endereço" />
-          <span className="hint">{rows.length === 1 ? '1 cliente' : rows.length + ' clientes'}</span>
-        </div>
-        {rows.length ? (
-          <Paginate
-            key={q}
-            items={rows}
-            render={(part) => (
-              <RecordTable
-                columns={['Empresa', 'Unidades', 'Equipamentos', 'Chamados ativos', 'Retenção', '']}
-              >
-                {part.map((c) => {
-                  const matches = (id: number) => p.company(id)?.id === c.id
-                  return (
-                    <tr key={c.id} className="clickable" onClick={() => p.go('companies', c.id)}>
-                      <td>
-                        <button type="button" className="with-icon">
-                          <Avatar name={c.name} id={c.id} />
-                          <span className="multiline">
-                            <strong>{c.name}</strong>
-                            <small>{c.email || c.phone}</small>
-                          </span>
-                        </button>
-                      </td>
-                      <td>{p.units.filter((u) => u.companyId === c.id).length}</td>
-                      <td>{p.assets.filter((a) => matches(a.unitId)).length}</td>
-                      <td>
-                        {p.tickets.filter((t) => matches(t.unitId) && t.status !== 'Resolvido').length}
-                      </td>
-                      <td>{c.retention} dias</td>
-                      <td>
-                        <ChevronRight size={16} />
-                      </td>
-                    </tr>
-                  )
-                })}
-              </RecordTable>
-            )}
-          />
-        ) : (
-          <Empty
-            icon={Building2}
-            title="Nenhum cliente"
-            detail={
-              p.companies.length
-                ? 'Confira a busca.'
-                : 'Cadastre a primeira empresa ou peça acesso ao administrador.'
-            }
-          />
-        )}
-      </Surface>
-    </>
-  )
-}
-function AssetTable({ rows }: { rows: Asset[] }) {
+export function AssetTable({ rows }: { rows: Asset[] }) {
   const p = usePortal(),
     client = p.me.role === 'client'
   if (!rows.length)
@@ -451,14 +234,21 @@ function AssetDetail({ asset: a }: { asset: Asset }) {
             Editar ficha
           </Button>
         )}
-        <Button icon={Ticket} onClick={() => p.show(<TicketForm unitId={a.unitId} assetId={a.id} />)}>
-          Novo chamado
-        </Button>
+        {p.canOpen && (
+          <Button icon={Ticket} onClick={() => p.show(<TicketForm unitId={a.unitId} assetId={a.id} />)}>
+            Novo chamado
+          </Button>
+        )}
       </Heading>
       <div className={client ? '' : 'two-columns'}>
         <Surface
           title="Ficha técnica"
-          tools={!client && <More onClick={() => p.go('companies', co.id)}>Ver cliente</More>}
+          tools={
+            !client &&
+            p.access.permissions.includes('clients.view') && (
+              <More onClick={() => p.go('companies', co.id)}>Ver cliente</More>
+            )
+          }
         >
           <Details
             rows={

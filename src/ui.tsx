@@ -422,7 +422,14 @@ export function FormModal({
   }
   return (
     <Modal {...{ title, description, wide }} closable={!busy}>
-      <form onSubmit={send}>
+      <form
+        onSubmit={send}
+        onInvalidCapture={(event) => {
+          const el = event.target as HTMLElement
+          const sections = el.closest('details')
+          if (sections) sections.open = true
+        }}
+      >
         <div className="modal-body fields">{children}</div>
         <div className="modal-foot">
           <ErrorLine error={error} />
@@ -628,7 +635,13 @@ export function AssignedSelect({
       <select name="assigneeId" key={unitId} defaultValue={value ?? ''} required={required}>
         <option value="">{required ? 'Selecione' : 'Sem responsável'}</option>
         {p.people
-          .filter((u) => u.active && u.role !== 'client' && u.companies.includes(companyId ?? 0))
+          .filter(
+            (u) =>
+              u.active &&
+              u.role !== 'client' &&
+              u.technical !== false &&
+              u.companies.includes(companyId ?? 0),
+          )
           .map((u) => (
             <option key={u.id} value={u.id}>
               {u.name}

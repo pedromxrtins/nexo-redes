@@ -1,0 +1,95 @@
+.access-tree {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.access-tree .searchbox {
+  width: 100%;
+  max-width: none;
+}
+.access-tree .biz-box summary span {
+  font-size: 12px;
+  color: #5e6a83;
+  float: right;
+}
+.access-tree .biz-actions {
+  padding: 3px 0 12px;
+}
+.access-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 1px;
+  border-top: 1px solid var(--divider);
+  font-size: 13px;
+}
+.access-row strong {
+  font-weight: 570;
+}
+.access-row small {
+  font-family: monospace;
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.access-row select {
+  width: 139px;
+  flex: none;
+  margin: 0;
+}
+.access-row input[type='checkbox'] {
+  height: 18px;
+  width: 18px;
+  accent-color: var(--accent);
+  flex: none;
+}
+.access-card {
+  padding-bottom: 18px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.access-card .biz-line strong {
+  font-size: 15px;
+}
+.access-card .biz-actions {
+  margin-top: auto;
+  padding-inline: 21px;
+}
+.access-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 20px 19px;
+}
+.access-scopes span {
+  font-size: 11.5px;
+  font-weight: 500;
+  background: #f2f4f9;
+  border-radius: 7px;
+  padding: 4px 8px;
+  color: #495975;
+}
+.biz-box h3 {
+  font-size: 13px;
+  font-weight: 620;
+  margin-bottom: 13px;
+}
+@media (max-width: 550px) {
+  .access-row {
+    flex-wrap: wrap;
+  }
+  .access-row > div {
+    flex: 1;
+    min-width: 135px;
+  }
+  .access-row select {
+    width: 100%;
+  }
+  .access-scopes {
+    padding-inline: 16px;
+  }
+}

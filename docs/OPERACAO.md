@@ -2,27 +2,32 @@
 
 [Voltar ao início](../README.md) · [Acesso local](http://127.0.0.1:4317) · [Recuperação do portal](#recuperação-do-portal)
 
+[Clientes, contratos e financeiro](GESTAO.md) · [Perfis e permissões](MATRIZ-DE-PERMISSOES.md) · [Homologação](HOMOLOGACAO.md)
+
 ## Primeiro acesso
 
 1. Abra **Iniciar-Nexo.cmd**, escolha **1** e aguarde a mensagem **PORTAL LOCAL**. Acesse [127.0.0.1:4317](http://127.0.0.1:4317) no computador do servidor.
 2. Use `admin` no campo **Usuário ou e-mail** e `admin` em **Senha**. O portal cria essa conta uma única vez, ao abrir uma base local vazia.
 3. Em **Trocar senha inicial**, escolha uma senha pessoal com pelo menos 12 caracteres. Atualize o nome e, se desejar, o e-mail. O usuário `admin` continua válido. As outras sessões da conta são encerradas ao salvar. Para voltar a esse formulário, abra **Minha conta → Senha e segurança**.
 4. Em **Ativar autenticador**, leia o QR com seu aplicativo, informe o código de seis dígitos e salve. A tela oferece a chave manual caso não possa usar a câmera. O QR precisa ser confirmado em até dez minutos. Cada código é aceito uma vez. Se preciso, aguarde o seguinte e confira a hora dos dispositivos.
-5. Em **Novo cliente**, informe a empresa e sua primeira unidade. Ajuste a retenção desejada. Cadastre os equipamentos na ficha e informe a versão do sistema para poder vincular cópias.
-6. Em **Equipe e acessos → Novo acesso**, escolha o perfil e, se aplicável, a unidade do cliente ou as empresas do técnico. Entregue o código por um canal privado. Ele vale por 24 horas e a pessoa o informa em **Tenho um código de ativação**. O envio é manual.
+5. Em **Novo cliente**, informe os dados cadastrais. Você pode adiar a criação da matriz e cadastrar a unidade pela ficha. Ajuste a retenção desejada. Cadastre os equipamentos na ficha e informe a versão do sistema para poder vincular cópias.
+6. Em **Equipe e acessos → Novo acesso**, escolha o tipo de conta. Para **Equipe interna**, selecione o perfil de trabalho e as empresas. Para **Cliente**, escolha a unidade do convite. Entregue o código por um canal privado. Ele vale por 24 horas e a pessoa o informa em **Tenho um código de ativação**. O envio é manual.
 7. Valide uma segunda conta administrativa de confiança antes de depender do portal para a operação. Ela pode redefinir o acesso da primeira conta. Não há recuperação por e-mail. Preserve uma forma de recuperar o autenticador em local protegido.
 
 ![Tela de acesso local sem campos preenchidos](acesso.png)
 
 ### Quem acessa cada registro
 
-| Perfil | Escopo |
+O convite define o tipo da conta e os vínculos originais. Use **Permissões → Usuários e escopo** para atribuir os perfis comerciais e financeiros. O perfil de trabalho pode ser escolhido já no convite da equipe. Somente os perfis com a permissão de operação técnica acessam chamados completos, equipamentos, cofre e arquivos de rede. Os acessos administrativos e técnicos originais foram mantidos na atualização.
+
+| Conta inicial | Escopo |
 | --- | --- |
 | Administrador | Todas as empresas. Gerencia acessos, retenção, exclusão de versões e auditoria. O primeiro administrador local pode ativar o autenticador posteriormente. Os administradores convidados precisam dele para ativar a conta. |
-| Técnico | Empresas atribuídas. Pode administrar fichas, chamados, pendências, relatórios e arquivos técnicos dessas empresas. Autenticador obrigatório. |
-| Cliente | Próprios chamados, respostas públicas e seus anexos. Nos equipamentos compartilhados da unidade, vê nome, categoria e localização. |
+| Equipe interna · Técnico | Empresas atribuídas. Consulta os cadastros, registra horas e visitas e administra chamados, equipamentos, pendências, relatórios e arquivos técnicos. O perfil inicial restringe as condições comerciais. Autenticador obrigatório. |
+| Equipe interna · Perfis de gestão | Diretoria, Comercial, Financeiro ou perfil personalizado nas empresas autorizadas. As fichas completas da operação técnica exigem permissão própria. |
+| Cliente | Próprios chamados, respostas públicas e seus anexos. Vê os equipamentos compartilhados da unidade, propostas publicadas, contratos formalizados e documentos disponibilizados. A consulta contratual de filiais da mesma empresa exige autorização expressa. |
 
-A sessão expira após 30 minutos sem atividade ou 12 horas no total. A troca de permissões encerra as sessões do usuário afetado. **Revogar** bloqueia o acesso. Ao retirar uma empresa ou revogar uma conta, o administrador assume os chamados e as pendências em aberto que perderiam o responsável. O histórico concluído fica preservado. **Redefinir acesso** gera outro convite, invalida senha e autenticador e mantém as empresas atribuídas.
+A sessão expira após 30 minutos sem atividade ou 12 horas no total. As alterações de conta em **Equipe e acessos** encerram as sessões da pessoa. As regras alteradas em **Permissões** valem na próxima requisição, inclusive com sessão aberta. **Revogar** bloqueia o acesso. Ao retirar uma empresa ou revogar uma conta, o administrador assume os chamados e as pendências em aberto que perderiam o responsável. Se o autor da alteração também perder a operação técnica, outro administrador ativo e habilitado recebe os itens. O histórico concluído fica preservado. **Redefinir acesso** gera outro convite, invalida senha e autenticador e mantém as empresas atribuídas.
 
 O acesso ao cofre externo é independente. Conceda e revogue as permissões também no cofre. O Nexo armazena apenas a referência informada e registra sua consulta. Consulte as práticas da [OWASP sobre segredos](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) e [isolamento entre empresas](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html).
 
@@ -50,7 +55,7 @@ npm run backup -- copias\nexo-01.nexo
 npm run restore -- copias\nexo-01.nexo restauracao-01
 ```
 
-A primeira operação pede uma senha de pelo menos 14 caracteres e confirmação. A restauração pede a mesma senha, valida a integridade da base, os vínculos e a leitura dos conteúdos protegidos. O destino precisa ser uma pasta inexistente. Sessões e convites não são restaurados. As contas ativadas continuam com a senha e o autenticador anteriores. Volte a convidar as pessoas com ativação pendente.
+O arquivo inclui também os perfis, contratos, versões, documentos, cobranças, comprovantes e auditoria. A primeira operação pede uma senha de pelo menos 14 caracteres e confirmação. A restauração pede a mesma senha, valida a integridade da base, os vínculos e a leitura dos conteúdos protegidos. O destino precisa ser uma pasta inexistente. Sessões e convites não são restaurados. As contas ativadas continuam com a senha e o autenticador anteriores. Volte a convidar as pessoas com ativação pendente.
 
 Para conferir a cópia em outra porta, abra uma nova janela de PowerShell na raiz do projeto e use um perfil separado do navegador. Feche esse terminal ao terminar para descartar as variáveis temporárias.
 
@@ -60,7 +65,7 @@ $env:PORT = '4328'
 npm start
 ```
 
-Acesse [127.0.0.1:4328](http://127.0.0.1:4328). Confira um vínculo entre cliente, ficha, chamado e arquivo. Baixe uma versão e compare-a com a original.
+Acesse [127.0.0.1:4328](http://127.0.0.1:4328). Confira um vínculo entre cliente, ficha, chamado e arquivo. Baixe uma versão e compare-a com a original. Confira um contrato, seu PDF, os valores recebidos e o saldo. Uma base restaurada em execução também processa rotinas. Mantenha a restauração de teste isolada das operações.
 
 Restrinja o acesso às pastas de dados e cópias, use proteção de disco e guarde uma cópia verificada fora do computador. Os conteúdos dos arquivos, referências do cofre e segredos de autenticação usam AES-256-GCM. A chave local `vault.key` fica junto do arquivo `nexo.sqlite`. As fichas, mensagens, metadados e registros da base local ficam legíveis para quem tem acesso à pasta. Não apague nem substitua a chave. Proteja também as pastas de teste restauradas.
 

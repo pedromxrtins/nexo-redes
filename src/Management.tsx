@@ -1,3 +1,5 @@
+import { useRemote, useCan, Wait } from './business/ui.tsx'
+import type { AccessProfile } from '../shared/permissions.ts'
 import { useState } from 'react'
 import {
   Building2,
@@ -66,10 +68,19 @@ function PersonForm({ user }: { user?: Person }) {
   const p = usePortal()
   const [role, setRole] = useState<Role>(user?.role || (p.units.length ? 'client' : 'tech'))
   const [unitId, setUnit] = useState(user?.unitId || 0)
+  const can = useCan()
+  const customize = !user && role === 'tech' && can('access.assign', 'access.view')
+  const available = useRemote<{ profiles: AccessProfile[] }>(customize ? '/access' : undefined)
+  const eligible = available.data?.profiles.filter(
+    (r) =>
+      r.code !== 'client' &&
+      r.permissions.every((k) => !k.startsWith('access.') && p.access.permissions.includes(k)),
+  )
   return (
     <FormModal
       title={user ? 'Permissões de ' + user.name : 'Novo acesso'}
       submit={user ? 'Salvar permissões' : 'Gerar convite'}
+      disabled={customize && !eligible?.length}
       onSave={async (fd) => {
         const companies = fd.getAll('company').map(Number)
         const result = user
@@ -78,6 +89,7 @@ function PersonForm({ user }: { user?: Person }) {
               name: text(fd, 'name'),
               email: text(fd, 'email'),
               role,
+              profileId: customize ? Number(fd.get('profileId')) || undefined : undefined,
               companies,
               unitId: role === 'client' ? unitId : null,
             })
@@ -98,8 +110,15 @@ function PersonForm({ user }: { user?: Person }) {
           <Field label="Perfil" full>
             <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
               {(['client', 'tech', 'admin'] as Role[]).map((k) => (
-                <option key={k} value={k} disabled={k === 'client' && !p.units.length}>
-                  {roles[k]}
+                <option
+                  key={k}
+                  value={k}
+                  disabled={
+                    (k === 'client' && !p.units.length) ||
+                    (k === 'admin' && !p.access.permissions.includes('access.assign'))
+                  }
+                >
+                  {k === 'tech' ? 'Equipe interna' : roles[k]}
                 </option>
               ))}
             </select>
@@ -112,6 +131,29 @@ function PersonForm({ user }: { user?: Person }) {
         </>
       )}
       {role === 'client' && <UnitFields unitId={unitId} setUnit={setUnit} />}
+      {customize &&
+        (eligible ? (
+          <Field label="Perfil de trabalho" full>
+            <select
+              name="profileId"
+              required
+              defaultValue={eligible.find((v) => v.code === 'tech')?.id || ''}
+            >
+              <option value="" disabled>
+                Escolha o perfil de acesso
+              </option>
+              {eligible.map((v) => (
+                <option value={v.id} key={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : (
+          <div className="wide">
+            <Wait {...available} />
+          </div>
+        ))}
       {role === 'tech' && (
         <fieldset className="check-array wide">
           <legend>Empresas autorizadas</legend>
@@ -135,7 +177,7 @@ function PersonForm({ user }: { user?: Person }) {
             ? 'Acesso aos próprios chamados e aos equipamentos compartilhados nesta unidade.'
             : role === 'admin'
               ? 'Acesso completo à consultoria, arquivos e permissões. Autenticador obrigatório.'
-              : 'Acesso técnico às empresas selecionadas. Autenticador obrigatório. Se remover uma empresa, você assume os chamados e as pendências em aberto desse técnico nela. Gerencie o cofre externo separadamente.'}
+              : 'O perfil de trabalho controla os módulos disponíveis nas empresas selecionadas. Autenticador obrigatório. Ao remover uma empresa, você assume os chamados e as pendências em aberto dessa pessoa nela. Gerencie o cofre externo separadamente.'}
         </Info>
       </div>
     </FormModal>
@@ -148,7 +190,13 @@ export function Team() {
   const rows = p.people.filter(
     (u) =>
       (!role || u.role === role) &&
-      match(q, u.name, u.email, ...u.companies.map((id) => p.companies.find((c) => c.id === id)?.name)),
+      match(
+        q,
+        u.name,
+        u.email,
+        ...(u.profileNames || []),
+        ...u.companies.map((id) => p.companies.find((c) => c.id === id)?.name),
+      ),
   )
   const update = (u: Person, reset: boolean) => {
     const title = reset ? 'Redefinir acesso?' : u.active ? 'Revogar acesso?' : 'Reativar conta?'
@@ -196,7 +244,12 @@ export function Team() {
           <SearchBox value={q} set={set} placeholder="Buscar pessoa ou empresa" />
           <Select
             label="Perfil"
-            options={[['', 'Todos os perfis'], ...Object.entries(roles)] as [string, string][]}
+            options={
+              [['', 'Todos os perfis'], ...Object.entries({ ...roles, tech: 'Equipe interna' })] as [
+                string,
+                string,
+              ][]
+            }
             value={role}
             onChange={setRole}
           />
@@ -218,7 +271,10 @@ export function Team() {
                         </span>
                       </span>
                     </td>
-                    <td>{roles[u.role]}</td>
+                    <td>
+                      {u.profileNames?.join(' · ') ||
+                        (u.role === 'tech' ? 'Equipe interna' : roles[u.role])}
+                    </td>
                     <td>
                       {u.role === 'client' ? (
                         <span className="multiline">
@@ -245,27 +301,28 @@ export function Team() {
                       )}
                     </td>
                     <td>
-                      {u.id !== p.me.id && (
-                        <div className="actions end">
-                          {u.role === 'tech' && (
-                            <IconButton
-                              icon={UserRoundCog}
-                              label={'Permissões de ' + u.name}
-                              onClick={() => p.show(<PersonForm user={u} />)}
-                            />
-                          )}
-                          {!!u.active && (
-                            <IconButton
-                              icon={u.enrolled ? KeyRound : Mail}
-                              label={'Redefinir acesso de ' + u.name}
-                              onClick={() => update(u, true)}
-                            />
-                          )}
-                          <Button variant="secondary" onClick={() => update(u, false)}>
-                            {u.active ? 'Revogar' : 'Reativar'}
-                          </Button>
-                        </div>
-                      )}
+                      {u.id !== p.me.id &&
+                        (u.role !== 'admin' || p.access.permissions.includes('access.assign')) && (
+                          <div className="actions end">
+                            {u.role === 'tech' && (
+                              <IconButton
+                                icon={UserRoundCog}
+                                label={'Permissões de ' + u.name}
+                                onClick={() => p.show(<PersonForm user={u} />)}
+                              />
+                            )}
+                            {!!u.active && (
+                              <IconButton
+                                icon={u.enrolled ? KeyRound : Mail}
+                                label={'Redefinir acesso de ' + u.name}
+                                onClick={() => update(u, true)}
+                              />
+                            )}
+                            <Button variant="secondary" onClick={() => update(u, false)}>
+                              {u.active ? 'Revogar' : 'Reativar'}
+                            </Button>
+                          </div>
+                        )}
                     </td>
                   </tr>
                 ))}

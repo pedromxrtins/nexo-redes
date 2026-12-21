@@ -1,6 +1,6 @@
 {
   "name": "nexo-redes",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,7 +16,8 @@
     "test": "node --test tests/*.test.ts",
     "test:ui": "playwright test",
     "test:ia": "node scripts/check-ai.ts",
-    "verify": "npm run build && npm test && npm run test:ui",
+    "matrix": "node scripts/matrix.ts",
+    "verify": "npm run build && npm run matrix -- --check && npm run test:ui",
     "backup": "node scripts/backup.ts",
     "restore": "node scripts/restore.ts",
     "format": "prettier --write src server scripts shared tests vite.config.ts playwright.config.ts"
@@ -27,6 +28,7 @@
     "helmet": "8.3.0",
     "lucide-react": "0.468.0",
     "otpauth": "9.4.1",
+    "pdf-lib": "1.17.1",
     "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",

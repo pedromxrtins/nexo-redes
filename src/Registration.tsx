@@ -1,6 +1,9 @@
+import { CompanyForm } from './clients/Forms.tsx'
+export { CompanyForm }
+import { useCan } from './business/ui.tsx'
 import { useState, type ReactNode } from 'react'
-import { Building2, Plus } from 'lucide-react'
-import { kinds, type Asset, type Kind, type Company } from '../shared/model.ts'
+import { Plus } from 'lucide-react'
+import { kinds, type Asset, type Kind } from '../shared/model.ts'
 import { models } from '../shared/configurator.ts'
 import { text, usePortal } from './portal.tsx'
 import { Button, Field, FormModal, Info, UnitFields } from './ui.tsx'
@@ -13,8 +16,11 @@ export function RegistrationAction({
   children: ReactNode
 }) {
   const p = usePortal()
+  const can = useCan()
+  if (!p.canOpen && p.access.external)
+    return <span className="hint">Abertura de chamados não autorizada.</span>
   if (!p.units.length) {
-    if (p.me.role !== 'admin') return <span className="hint">Solicite acesso a uma unidade.</span>
+    if (!can('clients.create')) return <span className="hint">Solicite acesso a uma unidade.</span>
     return (
       <Button icon={Plus} onClick={() => p.show(<CompanyForm />)}>
         Novo cliente
@@ -29,90 +35,6 @@ export function RegistrationAction({
     )
   }
   return children
-}
-
-export function CompanyForm({ company: c }: { company?: Company }) {
-  const p = usePortal()
-  return (
-    <FormModal
-      title={c ? 'Editar cliente' : 'Novo cliente'}
-      submit={c ? 'Salvar alterações' : 'Cadastrar cliente'}
-      onSave={async (fd) => {
-        const payload = {
-          name: text(fd, 'name'),
-          email: text(fd, 'email'),
-          phone: text(fd, 'phone'),
-          doc: text(fd, 'doc'),
-          retention: Number(fd.get('retention')),
-          ...(!c ? { unit: { name: text(fd, 'unit'), address: text(fd, 'address') } } : {}),
-        }
-        const { id } = await p.mutate(
-          c ? '/companies/' + c.id : '/companies',
-          payload,
-          c ? 'PUT' : 'POST',
-          c ? 'Cliente atualizado.' : 'Cliente cadastrado.',
-        )
-        p.go('companies', id)
-      }}
-    >
-      <Field label="Empresa" full>
-        <input
-          name="name"
-          required
-          defaultValue={c?.name}
-          maxLength={100}
-          minLength={2}
-          placeholder="Nome ou razão social"
-        />
-      </Field>
-      <Field label="E-mail de contato">
-        <input
-          name="email"
-          type="email"
-          maxLength={180}
-          defaultValue={c?.email}
-          placeholder="contato@empresa.com"
-        />
-      </Field>
-      <Field label="Telefone">
-        <input
-          name="phone"
-          type="tel"
-          maxLength={35}
-          defaultValue={c?.phone}
-          placeholder="(00) 00000-0000"
-        />
-      </Field>
-      <Field label="CNPJ ou identificação">
-        <input name="doc" maxLength={35} defaultValue={c?.doc} />
-      </Field>
-      <Field label="Retenção de cópias (dias)" hint="Aplica-se a novas cópias.">
-        <input
-          name="retention"
-          type="number"
-          required
-          min={7}
-          max={3650}
-          defaultValue={c?.retention ?? 180}
-        />
-      </Field>
-      {!c && (
-        <>
-          <Field label="Primeira unidade">
-            <input name="unit" defaultValue="Matriz" required minLength={2} maxLength={100} />
-          </Field>
-          <Field label="Endereço da unidade">
-            <input name="address" maxLength={200} />
-          </Field>
-          <div className="wide">
-            <Info icon={Building2}>
-              Depois do cadastro, crie os acessos ao portal em Equipe e acessos.
-            </Info>
-          </div>
-        </>
-      )}
-    </FormModal>
-  )
 }
 
 export function AssetForm({ asset: a, unitId }: { asset?: Asset; unitId?: number }) {

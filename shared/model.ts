@@ -1,3 +1,5 @@
+import type { Access } from './permissions.ts'
+import type { ClientData, UnitData } from './clients.ts'
 export const roles = { admin: 'Administrador', tech: 'Técnico', client: 'Cliente' } as const
 export type Role = keyof typeof roles
 export const statuses = ['Aberto', 'Em atendimento', 'Aguardando cliente', 'Resolvido'] as const
@@ -16,6 +18,7 @@ export type Status = (typeof statuses)[number]
 export type Priority = (typeof priorities)[number]
 export type Kind = (typeof kinds)[number]
 export interface Company {
+  details?: ClientData
   id: number
   name: string
   email: string
@@ -25,6 +28,7 @@ export interface Company {
   createdAt: number
 }
 export interface Unit {
+  details?: UnitData
   id: number
   companyId: number
   name: string
@@ -40,6 +44,8 @@ export interface Person {
   enrolled: number
   username: string | null
   companies: number[]
+  technical?: boolean
+  profileNames?: string[]
 }
 export interface Asset {
   id: number
@@ -174,6 +180,9 @@ export interface Design {
   bench: string
 }
 export interface Workspace {
+  access: Access
+  accessVersion: string
+  canOpen: boolean
   me: Person
   security: { initialPassword: boolean; twoFactor: boolean }
   ai: boolean

@@ -89,4 +89,3 @@ CREATE INDEX IF NOT EXISTS messages_ticket ON messages(ticketId);
 CREATE INDEX IF NOT EXISTS files_asset ON files(assetId,createdAt);
 CREATE INDEX IF NOT EXISTS log_time ON logs(companyId,createdAt);
 CREATE INDEX IF NOT EXISTS rent_dates ON rentals(kitId,start,end);
-PRAGMA user_version=2;

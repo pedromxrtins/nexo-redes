@@ -1,19 +1,18 @@
+import { ticketAccess } from './clients/service.ts'
 import type { Express } from 'express'
-import type { Company, Pending, Person, Ticket } from '../shared/model.ts'
-import { actor, admin, staff, userById } from './auth.ts'
+import type { Pending, Person, Ticket } from '../shared/model.ts'
+import { actor, staff, userById } from './auth.ts'
 import { assetFor, assignee, ticketFor, unitFor, workspace } from './scope.ts'
 import { Store, Failure, denied, requireValue } from './store.ts'
 import { refreshTasks, expireCopies } from './tasks.ts'
 import {
   assetInput,
-  companyInput,
   messageInput,
   param,
   taskChange,
   taskInput,
   ticketChange,
   ticketInput,
-  unitInput,
   vaultInput,
 } from './validation.ts'
 
@@ -49,76 +48,6 @@ export function installOperations(app: Express, db: Store) {
   app.get('/api/workspace', (_req, res) => {
     expireCopies(db)
     res.json(workspace(db, actor(res)))
-  })
-  app.post('/api/companies', (req, res) => {
-    const me = admin(res),
-      input = companyInput.extend({ unit: unitInput }).parse(req.body)
-    const result = db.tx(() => {
-      const id = db.add(
-        'INSERT INTO companies(name,email,phone,doc,retention,createdAt) VALUES(?,?,?,?,?,?)',
-        input.name,
-        input.email,
-        input.phone,
-        input.doc,
-        input.retention,
-        Date.now(),
-      )
-      const unitId = db.add(
-        'INSERT INTO units(companyId,name,address) VALUES(?,?,?)',
-        id,
-        input.unit.name,
-        input.unit.address,
-      )
-      db.log(me.id, 'Cadastrou a empresa ' + input.name, id)
-      return { id, unitId }
-    })
-    res.status(201).json(result)
-  })
-  app.put('/api/companies/:id', (req, res) => {
-    const me = admin(res),
-      id = param.parse(req.params.id),
-      input = companyInput.parse(req.body)
-    requireValue(db.one<Company>('SELECT id FROM companies WHERE id=?', id))
-    db.tx(() => {
-      db.run(
-        'UPDATE companies SET name=?,email=?,phone=?,doc=?,retention=? WHERE id=?',
-        input.name,
-        input.email,
-        input.phone,
-        input.doc,
-        input.retention,
-        id,
-      )
-      db.log(
-        me.id,
-        'Atualizou a empresa · retenção para novas cópias de ' + input.retention + ' dias',
-        id,
-      )
-    })
-    res.json({ id })
-  })
-  app.post('/api/companies/:id/units', (req, res) => {
-    const me = admin(res),
-      companyId = param.parse(req.params.id),
-      u = unitInput.parse(req.body)
-    requireValue(db.one('SELECT id FROM companies WHERE id=?', companyId))
-    const id = db.add(
-      'INSERT INTO units(companyId,name,address) VALUES(?,?,?)',
-      companyId,
-      u.name,
-      u.address,
-    )
-    db.log(me.id, 'Cadastrou a unidade ' + u.name, companyId)
-    res.status(201).json({ id })
-  })
-  app.put('/api/units/:id', (req, res) => {
-    const me = admin(res),
-      id = param.parse(req.params.id),
-      input = unitInput.parse(req.body)
-    const unit = unitFor(db, me, id)
-    db.run('UPDATE units SET name=?,address=? WHERE id=?', input.name, input.address, id)
-    db.log(me.id, 'Atualizou a unidade ' + input.name, unit.companyId)
-    res.json({ id })
   })
   app.post('/api/assets', (req, res) => {
     const me = staff(res),
@@ -242,9 +171,10 @@ export function installOperations(app: Express, db: Store) {
     const owner = client ? me : d.ownerId ? requireValue(userById(db, d.ownerId)) : null
     if (owner && (!owner.active || owner.role !== 'client' || owner.unitId !== unit.id))
       throw new Failure('Solicitante inválido para a unidade.')
+    if (owner && !ticketAccess(db, owner.id)) denied()
     const who = owner?.name || d.requester || me.name
     const responsible = client ? null : d.assigneeId
-    if (responsible) assignee(db, responsible, unit.companyId)
+    if (responsible) assignee(db, responsible, unit.companyId, unit.id)
     const now = Date.now()
     const id = db.tx(() => {
       const id = db.add(
@@ -285,7 +215,7 @@ export function installOperations(app: Express, db: Store) {
     )
       return denied()
     const assigned = d.assigneeId === undefined ? t.assigneeId : d.assigneeId
-    if (assigned && d.assigneeId !== undefined) assignee(db, assigned, unit.companyId)
+    if (assigned && d.assigneeId !== undefined) assignee(db, assigned, unit.companyId, unit.id)
     const next = d.status ?? t.status,
       at = updateTime(t.updatedAt),
       events: string[] = []
@@ -388,7 +318,7 @@ export function installOperations(app: Express, db: Store) {
     const me = staff(res),
       d = taskInput.parse(req.body),
       { asset, unit } = assetFor(db, me, d.assetId)
-    assignee(db, d.assigneeId, unit.companyId)
+    assignee(db, d.assigneeId, unit.companyId, unit.id)
     if (d.ticketId && ticketFor(db, me, d.ticketId).unit.id !== asset.unitId)
       throw new Failure('Chamado de outra unidade.')
     const id = db.add(
@@ -411,7 +341,7 @@ export function installOperations(app: Express, db: Store) {
     const { unit } = assetFor(db, me, old.assetId)
     if (old.reason !== 'manual' && (d.done !== undefined || d.title !== undefined))
       throw new Failure('Essa pendência é concluída ao atualizar a ficha.')
-    if (d.assigneeId) assignee(db, d.assigneeId, unit.companyId)
+    if (d.assigneeId) assignee(db, d.assigneeId, unit.companyId, unit.id)
     db.run(
       'UPDATE tasks SET title=?,assigneeId=?,due=?,doneAt=? WHERE id=?',
       d.title ?? old.title,

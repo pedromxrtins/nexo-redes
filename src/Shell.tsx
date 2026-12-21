@@ -1,3 +1,7 @@
+import { FileSignature, WalletCards, ShieldCheck } from 'lucide-react'
+import type { Access } from '../shared/permissions.ts'
+import type { Options, ContractRow } from '../shared/views.ts'
+import { allowed as permitted, useCan, useRemote } from './business/ui.tsx'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Activity,
@@ -32,6 +36,9 @@ const links: Record<Page, [string, LucideIcon]> = {
   overview: ['Visão geral', LayoutDashboard],
   tickets: ['Chamados', Ticket],
   companies: ['Clientes', Building2],
+  contracts: ['Contratos', FileSignature],
+  financial: ['Financeiro', WalletCards],
+  permissions: ['Permissões', ShieldCheck],
   inventory: ['Inventário', Monitor],
   tasks: ['Pendências', ClipboardCheck],
   backups: ['Backups', Archive],
@@ -42,15 +49,20 @@ const links: Record<Page, [string, LucideIcon]> = {
   audit: ['Auditoria', History],
 }
 const groups: [string, Page[]][] = [
-  ['Operação', ['overview', 'tickets', 'companies', 'inventory', 'tasks']],
+  ['Operação', ['overview', 'tickets', 'inventory', 'tasks']],
+  ['Gestão', ['companies', 'contracts', 'financial']],
   ['Ferramentas', ['backups', 'diagnostic', 'config', 'rentals']],
-  ['Administração', ['team', 'audit']],
+  ['Administração', ['team', 'permissions', 'audit']],
 ]
-export function allowed(page: Page, role: string, rentals: boolean) {
+export function allowed(page: Page, role: string, rentals: boolean, a: Access) {
+  if (page === 'contracts') return permitted(a, 'contracts.access')
+  if (page === 'companies') return permitted(a, 'clients.view')
+  if (page === 'financial') return permitted(a, 'financial.access')
+  if (page === 'permissions') return permitted(a, 'access.view')
   if (role === 'client') return ['overview', 'tickets', 'inventory'].includes(page)
   if (page === 'rentals') return rentals
-  if (page === 'team') return role === 'admin'
-  return true
+  if (page === 'team') return permitted(a, 'access.users.manage')
+  return page === 'overview' || permitted(a, 'operations.technical')
 }
 
 function Help() {
@@ -108,22 +120,25 @@ function SearchModal() {
     .trim()
     .split(/\s+/)
     .find((word) => /^(?:\d{1,3}\.){3}\d{1,3}$/.test(word))
-  const devices = p.assets.filter(
-    (a) =>
-      (!ip || a.ip === ip) &&
-      match(
-        q,
-        a.name,
-        a.ip,
-        a.serial,
-        a.model,
-        a.kind,
-        p.company(a.unitId)?.name,
-        p.unit(a.unitId)?.name,
-      ),
-  )
+  const operational = client || permitted(p.access, 'operations.technical')
+  const devices = operational
+    ? p.assets.filter(
+        (a) =>
+          (!ip || a.ip === ip) &&
+          match(
+            q,
+            a.name,
+            a.ip,
+            a.serial,
+            a.model,
+            a.kind,
+            p.company(a.unitId)?.name,
+            p.unit(a.unitId)?.name,
+          ),
+      )
+    : []
   const ambiguous = !!ip && devices.length > 1
-  for (const t of p.tickets
+  for (const t of (operational ? p.tickets : [])
     .filter((t) => match(q, protocol(t.id), t.title, t.requester, p.company(t.unitId)?.name))
     .slice(0, q ? 6 : 3))
     hits.push({
@@ -133,7 +148,7 @@ function SearchModal() {
       action: () => p.go('tickets', t.id),
       icon: Ticket,
     })
-  if (!client)
+  if (!client && permitted(p.access, 'clients.view'))
     for (const c of p.companies.filter((c) => match(q, c.name, c.doc, c.email)).slice(0, q ? 4 : 2))
       hits.push({
         type: 'Cliente',
@@ -195,7 +210,27 @@ export function Shell({ children }: { children: ReactNode }) {
     [popup, setPopup] = useState('')
   const header = useRef<HTMLDivElement>(null)
   const client = p.me.role === 'client'
-  const active = p.tickets.filter((t) => t.status !== 'Resolvido')
+  const can = useCan()
+  const feed = useRemote<Options['notices']>(
+    can('contracts.notifications.view') ? '/contracts/notices' : undefined,
+  )
+  const shared = useRemote<ContractRow[]>(
+    client && can('contracts.proposals.list', 'contracts.proposals.receive', 'contracts.proposals.view')
+      ? '/proposals'
+      : undefined,
+  )
+  const notices = client
+    ? (shared.data || [])
+        .filter((r) => r.state === 'Enviada')
+        .map((r) => ({
+          contractId: r.id,
+          proposal: true,
+          message: 'Proposta · ' + r.name,
+          day: dateKey(r.updatedAt),
+        }))
+    : feed.data || []
+  const active =
+    client || can('operations.technical') ? p.tickets.filter((t) => t.status !== 'Resolvido') : []
   const tasks = p.tasks.filter((t) => !t.doneAt && t.due <= dateKey())
   const waiting = active.filter((t) => (client ? t.status === 'Aguardando cliente' : !t.assigneeId))
   const toggle = (key: string) => setPopup((v) => (v === key ? '' : key))
@@ -255,11 +290,11 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <nav aria-label="Navegação principal">
           {groups.map(([label, pages]) => {
-            const items = pages.filter((page) => allowed(page, p.me.role, p.rentalsEnabled))
+            const items = pages.filter((page) => allowed(page, p.me.role, p.rentalsEnabled, p.access))
             if (!items.length) return null
             return (
               <div className="nav-group" key={label}>
-                <div className="nav-label">{client ? 'Meu portal' : label}</div>
+                <div className="nav-label">{client && label === 'Operação' ? 'Meu portal' : label}</div>
                 {items.map((page) => {
                   const [name, Icon] = links[page]
                   const count = page === 'tickets' ? active.length : 0
@@ -348,13 +383,39 @@ export function Shell({ children }: { children: ReactNode }) {
                 label="Notificações"
                 icon={Bell}
                 size={20}
-                className={waiting.length + tasks.length ? 'has-alert' : ''}
+                className={waiting.length + tasks.length + notices.length ? 'has-alert' : ''}
                 onClick={() => toggle('notifications')}
               />
               {popup === 'notifications' && (
                 <div className="popup pop-notifications">
                   <h3>Notificações</h3>
-                  {!tasks.length && !waiting.length && <p className="muted">Tudo em dia por aqui.</p>}
+                  {!notices.length && !tasks.length && !waiting.length && (
+                    <p className="muted">Tudo em dia por aqui.</p>
+                  )}
+                  {notices.slice(0, 4).map((n, i) => (
+                    <button
+                      key={'notice-' + i}
+                      type="button"
+                      className="menu-row"
+                      onClick={() => p.go('contracts', n.contractId, n.proposal ? 'proposal' : undefined)}
+                    >
+                      <FileSignature size={18} />
+                      <span>
+                        <b>{n.message}</b>
+                        <small>
+                          {n.proposal ? 'Proposta comercial' : 'Contratos'} · {brDate(n.day)}
+                        </small>
+                      </span>
+                    </button>
+                  ))}
+                  {notices.length > 4 && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => p.go('contracts', undefined, client ? 'proposals' : 'dashboard')}
+                    >
+                      {client ? 'Todas as propostas' : 'Todos os avisos'}
+                    </Button>
+                  )}
                   {tasks.slice(0, 4).map((t) => (
                     <button key={t.id} className="menu-row" onClick={() => p.go('inventory', t.assetId)}>
                       <ClipboardCheck size={18} />
@@ -397,7 +458,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <Avatar name={p.me.name} round />
                 <span>
                   <strong>{p.me.name}</strong>
-                  <small>{roles[p.me.role]}</small>
+                  <small>{p.access.profiles[0] || roles[p.me.role]}</small>
                 </span>
                 <ChevronDown size={15} />
               </button>
@@ -406,7 +467,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   <h3>{p.me.name}</h3>
                   <p className="muted small">{p.me.email || p.me.username}</p>
                   <div className="popup-badges">
-                    <Badge tone="purple">{roles[p.me.role]}</Badge>
+                    <Badge tone="purple">{p.access.profiles[0] || roles[p.me.role]}</Badge>
                     {p.security.twoFactor && <Badge tone="green">2FA ativo</Badge>}
                   </div>
                   <button

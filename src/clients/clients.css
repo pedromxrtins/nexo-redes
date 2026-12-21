@@ -1,0 +1,30 @@
+.client-logo {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  flex: none;
+}
+.client-branch + .client-branch {
+  border-top: 1px solid var(--divider);
+}
+.client-branch .biz-details {
+  padding-top: 0;
+}
+.cep-btn {
+  align-self: end;
+  justify-self: start;
+}
+.client-branch .badge {
+  flex: none;
+}
+@media (max-width: 560px) {
+  .client-branch .biz-line {
+    align-items: start;
+  }
+  .client-branch .biz-line > div:first-of-type {
+    min-width: 115px;
+  }
+}

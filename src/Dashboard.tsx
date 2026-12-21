@@ -1,3 +1,4 @@
+import { allowed } from './business/ui.tsx'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpRight,
@@ -320,6 +321,42 @@ export default function Dashboard() {
   const [days, setDays] = useState('14')
   const active = p.tickets.filter((t) => t.status !== 'Resolvido')
   const client = p.me.role === 'client'
+  if (!client && !allowed(p.access, 'operations.technical')) {
+    const areas = [
+      ['companies', 'Clientes', 'clients.view', 'Cadastros, unidades e contatos.'],
+      ['contracts', 'Contratos', 'contracts.access', 'Propostas, aprovações e condições de atendimento.'],
+      ['financial', 'Financeiro', 'financial.access', 'Cobranças, recebimentos e previsão de receita.'],
+      ['permissions', 'Permissões', 'access.view', 'Perfis, exceções e escopo de acesso.'],
+    ] as const
+    const visible = areas.filter(([, , right]) => allowed(p.access, right))
+    return (
+      <div className="dashboard">
+        <Heading title="Visão geral" subtitle={p.access.profiles.join(' · ') || p.me.name} />
+        {visible.length ? (
+          <div className="biz-grid">
+            {visible.map(([page, title, , description]) => (
+              <Surface
+                title={title}
+                key={page}
+                tools={
+                  <Button variant="ghost" onClick={() => p.go(page)}>
+                    Abrir {title}
+                  </Button>
+                }
+              >
+                <p className="biz-pad">{description}</p>
+              </Surface>
+            ))}
+          </div>
+        ) : (
+          <Empty
+            title="Conta sem módulos liberados"
+            detail="Solicite ao administrador a configuração dos seus acessos."
+          />
+        )}
+      </div>
+    )
+  }
   const units = p.units.length
   const routers = p.assets.filter((a) => a.kind === 'Roteador').length
   const tasks = p.tasks.filter((t) => !t.doneAt)
@@ -332,7 +369,9 @@ export default function Dashboard() {
         title={client ? 'Meu portal' : 'Visão geral'}
         subtitle={
           client
-            ? `${p.company(p.me.unitId!)?.name} · ${p.unit(p.me.unitId!)?.name}`
+            ? p.unit(p.me.unitId!)
+              ? `${p.company(p.me.unitId!)?.name} · ${p.unit(p.me.unitId!)?.name}`
+              : 'Sem unidade liberada'
             : date[0].toUpperCase() + date.slice(1)
         }
       >
@@ -354,7 +393,8 @@ export default function Dashboard() {
       </Heading>
       {!client && !p.companies.length && (
         <Info tone="purple" icon={Building2}>
-          {p.me.role === 'admin' ? (
+          {p.access.permissions.includes('clients.access') &&
+          p.access.permissions.includes('clients.create') ? (
             <>
               Para começar,{' '}
               <button type="button" className="link" onClick={() => p.show(<CompanyForm />)}>

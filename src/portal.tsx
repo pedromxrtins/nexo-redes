@@ -4,6 +4,9 @@ export type Page =
   | 'overview'
   | 'tickets'
   | 'companies'
+  | 'contracts'
+  | 'financial'
+  | 'permissions'
   | 'inventory'
   | 'tasks'
   | 'backups'
@@ -46,7 +49,7 @@ let viewer: number | undefined
 export function setViewer(id?: number) {
   viewer = id
 }
-async function request(path: string, body?: unknown, verb?: string) {
+export async function request(path: string, body?: unknown, verb?: string) {
   const binary = body instanceof Blob
   const response = await fetch('/api' + path, {
     method: verb ?? (body === undefined ? 'GET' : 'POST'),

@@ -1,3 +1,10 @@
+import { protectTechnical } from './access/technical.ts'
+import { installContracts } from './contracts/api.ts'
+import { installSettings } from './contracts/settings.ts'
+import { installFinance } from './financial/api.ts'
+import { guard } from './access/routes.ts'
+import { installAccess } from './access/api.ts'
+import { installClients } from './clients/api.ts'
 import express, { type ErrorRequestHandler } from 'express'
 import helmet from 'helmet'
 import { fileURLToPath } from 'node:url'
@@ -85,11 +92,25 @@ export function makeApp(db: Store) {
     express.json({ limit: '96kb', strict: true, inflate: false }),
     express.raw({ type: 'application/octet-stream', limit: fileLimit('backup'), inflate: false }),
     (req, _res, next) => {
+      if (
+        Buffer.isBuffer(req.body) &&
+        !/^(?:\/assets\/\d+\/files|\/messages\/\d+\/attachment|\/companies\/\d+\/(?:logo|documents)|\/contracts\/\d+\/documents(?:\/\d+\/versions)?|\/financial\/receipts\/\d+\/proof)\/?$/i.test(
+          req.path,
+        )
+      )
+        return next(new Failure('Conteúdo binário fora de uma rota de anexos.', 415))
       if (!req.body) req.body = {}
       next()
     },
   )
   installAuth(app, db)
+  const route = guard(app, db)
+  installAccess(route)
+  installClients(route)
+  installSettings(route)
+  installContracts(route)
+  installFinance(route)
+  protectTechnical(app, db)
   installOperations(app, db)
   installFiles(app, db)
   installLab(app, db)
@@ -98,11 +119,16 @@ export function makeApp(db: Store) {
     throw new Failure('Rota não encontrada.', 404)
   })
   app.use(
-    express.static(fileURLToPath(new URL('../dist', import.meta.url)), {
-      dotfiles: 'deny',
-      redirect: false,
-      etag: true,
-    }),
+    express.static(
+      fileURLToPath(
+        new URL(process.env.NEXO_VALIDATION === '1' ? '../tmp/build' : '../dist', import.meta.url),
+      ),
+      {
+        dotfiles: 'deny',
+        redirect: false,
+        etag: true,
+      },
+    ),
   )
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error instanceof z.ZodError) {

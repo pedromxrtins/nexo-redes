@@ -1,3 +1,4 @@
+import { startRoutines } from './contracts/routines.ts'
 import { resolve } from 'node:path'
 import { createServer } from 'node:http'
 import { Store } from './store.ts'
@@ -52,6 +53,7 @@ server.listen(port, '127.0.0.1', async () => {
     server.close(() => db.close())
     return
   }
+  const releaseRoutines = startRoutines(db)
   ready = true
   const cleanup = setInterval(() => expireCopies(db), 3600000)
   cleanup.unref()
@@ -70,6 +72,7 @@ server.listen(port, '127.0.0.1', async () => {
     if (stopping) return
     stopping = true
     releasePortal?.()
+    releaseRoutines()
     clearInterval(cleanup)
     server.close(() => db.close())
   }

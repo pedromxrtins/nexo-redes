@@ -1,3 +1,14 @@
+import {
+  resolveAccess,
+  profiles,
+  assignedRights,
+  need,
+  preserveAdministration,
+  accessStamp,
+} from './access/policy.ts'
+import { guard } from './access/routes.ts'
+import { transferOpenWork } from './access/ownership.ts'
+import { ticketAccess } from './clients/service.ts'
 import type { Express, Request, Response } from 'express'
 import { z } from 'zod'
 import QRCode from 'qrcode'
@@ -158,15 +169,22 @@ export function installAuth(app: Express, db: Store) {
     attempts.set(key, recent)
   }
   app.get('/api/init', (req, res) => {
+    const me = session.get(req)
     res.json({
-      me: session.get(req),
+      me: me && { ...me, companies: resolveAccess(db, me).companyIds },
       first: !db.one('SELECT 1 FROM users LIMIT 1'),
     })
   })
   app.get('/api/identity', (req, res) => {
     const user = session.get(req, false)
     if (!user) throw new Failure('Sessão encerrada. Entre novamente.', 401)
-    res.json({ id: user.id })
+    res.json({
+      id: user.id,
+      accessVersion: accessStamp(
+        resolveAccess(db, user),
+        user.role !== 'client' || ticketAccess(db, user.id),
+      ),
+    })
   })
   app.post('/api/logout', (req, res) => {
     session.clear(req, res)
@@ -280,6 +298,7 @@ export function installAuth(app: Express, db: Store) {
     if (req.get('X-Nexo-Actor') && req.get('X-Nexo-Actor') !== String(u.id))
       throw new Failure('A conta em uso mudou. Recarregue a página.', 401)
     res.locals.user = u
+    res.locals.current = () => session.get(req, false)
     next()
   })
   app.post('/api/account/authenticator', async (req, res) => {
@@ -394,16 +413,32 @@ export function installAuth(app: Express, db: Store) {
     db.run('DELETE FROM grants WHERE userId=?', userId)
     for (const id of list) db.run('INSERT INTO grants VALUES(?,?)', userId, id)
   }
-  app.post('/api/users', (req, res) => {
+  const route = guard(app, db)
+  route('post', '/users', 'access.users.manage', (c, req, res) => {
     const me = admin(res)
     const input = permissionShape
       .extend({
         email,
         name,
         role: z.enum(['tech', 'client', 'admin']),
+        profileId: positive.optional(),
         unitId: positive.nullable().default(null),
       })
       .parse(req.body)
+    if (input.role === 'admin') need(c, 'access.assign')
+    if (input.profileId) {
+      need(c, 'access.view', 'access.assign')
+      if (input.role !== 'tech') denied()
+    }
+    const profile = requireValue(
+      profiles(db).find((p) => (input.profileId ? p.id === input.profileId : p.code === input.role)),
+    )
+    if (
+      input.profileId &&
+      (profile.code === 'client' || profile.permissions.some((k) => k.startsWith('access.')))
+    )
+      denied()
+    if (profile.permissions.some((k) => !c.access.permissions.includes(k))) denied()
     const unit =
       input.role === 'client'
         ? requireValue(
@@ -412,22 +447,33 @@ export function installAuth(app: Express, db: Store) {
             400,
           )
         : null
-    const result = db.tx(() => {
-      const id = db.add(
-        'INSERT INTO users(name,email,role,unitId,createdAt) VALUES(?,?,?,?,?)',
-        input.name,
-        input.email,
-        input.role,
-        unit?.id ?? null,
-        Date.now(),
+    const id = db.add(
+      'INSERT INTO users(name,email,role,unitId,createdAt) VALUES(?,?,?,?,?)',
+      input.name,
+      input.email,
+      input.role,
+      unit?.id ?? null,
+      Date.now(),
+    )
+    if (input.role === 'tech') grants(id, input.companies)
+    if (input.profileId)
+      c.db.run(
+        "INSERT INTO access_assignments(userId,profiles,allow,deny,companies,units,revision) VALUES(?,?,'[]','[]',NULL,NULL,1)",
+        id,
+        JSON.stringify([profile.id]),
       )
-      if (input.role === 'tech') grants(id, input.companies)
-      db.log(me.id, 'Convidou ' + input.name, unit?.companyId)
-      return { id, code: createInvite(db, id, input.role) }
-    })
-    res.status(201).json(result)
+    db.log(me.id, 'Convidou ' + input.name, unit?.companyId)
+    c.event = 'Convidou usuário'
+    c.following = {
+      id,
+      role: input.role,
+      profileId: profile.id,
+      unitId: unit?.id,
+      companies: input.companies,
+    }
+    return { id, code: createInvite(db, id, input.role) }
   })
-  app.patch('/api/users/:id', (req, res) => {
+  route('patch', '/users/:id', 'access.users.manage', (c, req, res) => {
     const me = admin(res)
     const id = z.coerce.number().int().positive().parse(req.params.id)
     const target = requireValue(userById(db, id))
@@ -441,77 +487,35 @@ export function installAuth(app: Express, db: Store) {
       .strict()
       .parse(req.body)
     if (input.companies && target.role !== 'tech')
-      throw new Failure('Só técnicos têm permissões por empresa.')
+      throw new Failure('Só contas de equipe interna têm vínculos por empresa nessa tela.')
     if (!input.companies && input.active === undefined && !input.reset)
       throw new Failure('Escolha uma alteração de acesso.')
-    const result = db.tx(() => {
-      if (input.companies && target.role === 'tech') grants(id, input.companies)
-      if (input.active !== undefined)
-        db.run('UPDATE users SET active=? WHERE id=?', Number(input.active), id)
-      db.run('DELETE FROM sessions WHERE userId=?', id)
-      db.run('DELETE FROM invites WHERE userId=?', id)
-      if (input.reset)
-        db.run('UPDATE users SET passwordHash=NULL,totpSeal=NULL,lastOtp=NULL WHERE id=?', id)
-      const after = requireValue(userById(db, id))
-      if (target.role !== 'client') {
-        const removed = target.companies.filter(
-          (companyId) => !after.active || !after.companies.includes(companyId),
-        )
-        const at = Date.now()
-        for (const companyId of removed) {
-          const tickets = db.all<{ id: number; updatedAt: number }>(
-            "SELECT t.id,t.updatedAt FROM tickets t JOIN units u ON u.id=t.unitId WHERE u.companyId=? AND t.assigneeId=? AND t.status<>'Resolvido'",
-            companyId,
-            id,
-          )
-          for (const ticket of tickets) {
-            const changed = Math.max(at, ticket.updatedAt + 1)
-            db.run('UPDATE tickets SET assigneeId=?,updatedAt=? WHERE id=?', me.id, changed, ticket.id)
-            db.run(
-              "INSERT INTO messages(ticketId,userId,kind,body,createdAt) VALUES(?,?,'event','Responsável atualizado',?)",
-              ticket.id,
-              me.id,
-              changed,
-            )
-            db.log(
-              me.id,
-              'Assumiu o chamado #' + ticket.id + ' após a alteração de acesso de ' + target.name,
-              companyId,
-              null,
-              ticket.id,
-              changed,
-            )
-          }
-          const tasks = db.all<{ id: number; assetId: number; ticketId: number | null }>(
-            'SELECT t.id,t.assetId,t.ticketId FROM tasks t JOIN assets a ON a.id=t.assetId JOIN units u ON u.id=a.unitId WHERE u.companyId=? AND t.assigneeId=? AND t.doneAt IS NULL',
-            companyId,
-            id,
-          )
-          for (const task of tasks) {
-            db.run('UPDATE tasks SET assigneeId=? WHERE id=?', me.id, task.id)
-            db.log(
-              me.id,
-              'Assumiu a pendência #' + task.id + ' após a alteração de acesso de ' + target.name,
-              companyId,
-              task.assetId,
-              task.ticketId,
-              at,
-            )
-          }
-        }
-      }
-      const code = after.active && !after.enrolled ? createInvite(db, id, after.role) : undefined
-      db.log(
-        me.id,
-        (input.reset
-          ? 'Redefiniu o acesso de '
-          : !after.active
-            ? 'Revogou o acesso de '
-            : 'Atualizou o acesso de ') + target.name,
-      )
-      return { id, code }
-    })
-    res.json(result)
+    if (target.role === 'admin') need(c, 'access.assign')
+    if (assignedRights(db, target).some((k) => !c.access.permissions.includes(k))) denied()
+    const before = resolveAccess(db, target)
+    if (input.companies && target.role === 'tech') grants(id, input.companies)
+    if (input.active !== undefined)
+      db.run('UPDATE users SET active=? WHERE id=?', Number(input.active), id)
+    db.run('DELETE FROM sessions WHERE userId=?', id)
+    db.run('DELETE FROM invites WHERE userId=?', id)
+    if (input.reset)
+      db.run('UPDATE users SET passwordHash=NULL,totpSeal=NULL,lastOtp=NULL WHERE id=?', id)
+    const after = requireValue(userById(db, id))
+    if (target.role === 'admin') preserveAdministration(c)
+    transferOpenWork(db, me.id, target, before.unitIds, after)
+    const code = after.active && !after.enrolled ? createInvite(db, id, after.role) : undefined
+    db.log(
+      me.id,
+      (input.reset
+        ? 'Redefiniu o acesso de '
+        : !after.active
+          ? 'Revogou o acesso de '
+          : 'Atualizou o acesso de ') + target.name,
+    )
+    c.previous = { id, role: target.role, active: target.active, companies: target.companies }
+    c.following = { id, role: after.role, active: after.active, companies: after.companies }
+    c.event = input.reset ? 'Redefiniu o acesso de usuário' : 'Alterou acesso de usuário'
+    return { id, code }
   })
 }
 

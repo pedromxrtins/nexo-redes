@@ -1,8 +1,12 @@
+import './styles.css'
+import Companies from './clients/Clients.tsx'
+import Contracts from './contracts/Contracts.tsx'
+import Financial from './financial/Financial.tsx'
+import Permissions from './access/Permissions.tsx'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AlertCircle, CheckCircle2, LoaderCircle } from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
-import './styles.css'
 import type { Initial, Workspace } from '../shared/model.ts'
 import {
   PortalContext,
@@ -19,7 +23,7 @@ import Login from './Login.tsx'
 import { Brand, Button } from './ui.tsx'
 import Dashboard from './Dashboard.tsx'
 import Tickets from './Tickets.tsx'
-import { Inventory, Companies, Tasks, Backups } from './Assets.tsx'
+import { Inventory, Tasks, Backups } from './Assets.tsx'
 import { Diagnostic, Configurator } from './Lab.tsx'
 import { Rentals, Team, Audit } from './Management.tsx'
 
@@ -28,6 +32,9 @@ const screens = {
   tickets: Tickets,
   inventory: Inventory,
   companies: Companies,
+  contracts: Contracts,
+  financial: Financial,
+  permissions: Permissions,
   tasks: Tasks,
   backups: Backups,
   diagnostic: Diagnostic,
@@ -73,15 +80,34 @@ function App() {
   function go(page: Page, id?: number, filter?: string) {
     const hash = '#' + page + (id ? '/' + id : '') + (filter ? '?f=' + encodeURIComponent(filter) : '')
     setModal(null)
-    if (location.hash !== hash) location.hash = hash
-    else setRoute(fromHash())
+    if (location.hash !== hash) history.pushState(null, '', hash)
+    setRoute(fromHash())
     window.scrollTo(0, 0)
   }
+  const rightsKey = useRef('')
+  const lastAccess = useRef<Pick<Workspace, 'accessVersion' | 'access'> | null>(null)
   async function reload() {
     const cur = ++seq.current
     const next = await api<Workspace>('/workspace')
     if (seq.current !== cur) return
     if (activeUser.current && activeUser.current !== next.me.id) go('overview')
+    const key = JSON.stringify([
+      next.me.id,
+      next.access.permissions,
+      next.access.external,
+      next.access.contractUnitIds,
+      next.canOpen,
+    ])
+    const old = lastAccess.current?.access
+    if (
+      (rightsKey.current && rightsKey.current !== key) ||
+      (old &&
+        (old.companyIds.some((id) => !next.access.companyIds.includes(id)) ||
+          old.unitIds.some((id) => !next.access.unitIds.includes(id))))
+    )
+      setModal(null)
+    lastAccess.current = { access: next.access, accessVersion: next.accessVersion }
+    rightsKey.current = key
     activeUser.current = next.me.id
     setViewer(next.me.id)
     setWs(next)
@@ -104,6 +130,7 @@ function App() {
   }
   function clearSession() {
     seq.current++
+    lastAccess.current = null
     activeUser.current = 0
     setViewer()
     setWs(undefined)
@@ -136,10 +163,11 @@ function App() {
     const check = async () => {
       if (closed) return
       try {
-        const { id } = await api<{ id: number }>('/identity')
+        const { id, accessVersion } = await api<{ id: number; accessVersion: string }>('/identity')
         if (closed) return
         if (
           id !== activeUser.current ||
+          accessVersion !== lastAccess.current?.accessVersion ||
           (document.visibilityState === 'visible' && Date.now() - last < 30000)
         )
           await reload()
@@ -180,7 +208,9 @@ function App() {
         <LoaderCircle className="spin" /> Carregando o portal…
       </div>
     )
-  const safe = allowed(route.page, ws.me.role, ws.rentalsEnabled) ? route : { page: 'overview' as const }
+  const safe = allowed(route.page, ws.me.role, ws.rentalsEnabled, ws.access)
+    ? route
+    : { page: 'overview' as const }
   const Current = screens[safe.page]
   const context: Portal = {
     ...ws,

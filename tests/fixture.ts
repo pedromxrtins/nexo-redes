@@ -1,5 +1,6 @@
+import { protectedRoutes } from '../server/access/routes.ts'
 import { createServer } from 'node:http'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { appendFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -30,7 +31,29 @@ export async function instance(populated = true, model?: string, origin?: string
   })
   if (populated) seed(store)
   const code = await bootstrap(store)
-  const server = createServer(makeApp(store))
+  const app = makeApp(store)
+  const output = process.env.NEXO_TEST_ROUTES
+  // A autenticação também pode negar o acesso antes de o Express resolver req.route.
+  const challenges = output
+    ? new Map([...protectedRoutes.keys()].map((k) => [k.replace(/:[a-z]+/gi, '1'), k]))
+    : undefined
+  const server = createServer((req, res) => {
+    const requested = req.method + ' ' + req.url?.split('?')[0]
+    if (output)
+      res.on('finish', () => {
+        const path = (req as import('express').Request).route?.path
+        const endpoint =
+          typeof path === 'string' && path.startsWith('/api/')
+            ? req.method + ' ' + path
+            : challenges?.get(requested)
+        if (endpoint)
+          appendFileSync(
+            join(output, process.pid + '.jsonl'),
+            JSON.stringify([endpoint, res.statusCode]) + '\n',
+          )
+      })
+    app(req, res)
+  })
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject)
     server.listen(0, '127.0.0.1', () => resolve())

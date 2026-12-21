@@ -28,7 +28,7 @@ function inspect(db: DatabaseSync, key: Buffer) {
   db.exec('PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON')
   const keyId = db.prepare("SELECT value FROM meta WHERE key='keyId'").get()?.value
   if (key.length !== 32 || digest(key) !== keyId) throw new Error('A chave local não corresponde à base.')
-  if (![1, 2].includes(Number(db.prepare('PRAGMA user_version').get()?.user_version)))
+  if (![1, 2, 3].includes(Number(db.prepare('PRAGMA user_version').get()?.user_version)))
     throw new Error('Versão de banco incompatível.')
   if (
     db.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok' ||
@@ -47,6 +47,13 @@ function inspect(db: DatabaseSync, key: Buffer) {
     if (!f.sealed || openSeal(key, 'file:' + f.id, f.sealed as Uint8Array).length !== f.size)
       throw new Error('Conteúdo de arquivo ausente ou inválido.')
     files++
+  }
+  if (db.prepare('PRAGMA user_version').get()?.user_version === 3) {
+    for (const row of db.prepare('SELECT id,bytes,content FROM business_files').iterate()) {
+      if (openSeal(key, 'business:' + row.id, row.content as Uint8Array).length !== row.bytes)
+        throw new Error('Um documento comercial não pôde ser validado.')
+      files++
+    }
   }
   for (const [table, col, context] of [
     ['assets', 'vaultSeal', 'vault'],
