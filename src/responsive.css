@@ -1,0 +1,918 @@
+@media (min-width: 961px) {
+  .mobile,
+  .scrim {
+    display: none !important;
+  }
+  .shell.collapsed {
+    --side: 77px;
+  }
+  .collapsed .sidebar nav {
+    padding-inline: 13px;
+  }
+  .collapsed .sidebar .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .collapsed .sidebar .side-top {
+    justify-content: center;
+    padding: 0;
+  }
+  .collapsed .nav-label,
+  .collapsed .sidebar button span:not(.brand),
+  .collapsed .sidebar button b {
+    display: none;
+  }
+  .collapsed .nav-group button,
+  .collapsed .side-bottom button {
+    justify-content: center;
+    padding: 0;
+  }
+  .collapsed .nav-group + .nav-group {
+    border-top: 1px solid #ffffff14;
+    padding-top: 18px;
+  }
+}
+@media (min-width: 1540px) {
+  .shell {
+    --side: 247px;
+    --gap: 24px;
+  }
+  .metric {
+    min-height: 139px;
+    padding-left: 25px;
+  }
+  .trend {
+    height: 247px;
+  }
+  .trend-svg {
+    transform: scaleY(1.1);
+  }
+  .surface-title,
+  .chart-grid .surface-title {
+    padding-inline: 25px;
+  }
+  .data-table td {
+    height: 61px;
+    font-size: 13.5px;
+  }
+  .data-table th {
+    font-size: 12.3px;
+  }
+  .ticket-table .cell-btn strong {
+    max-width: 345px;
+  }
+}
+@media (max-height: 780px) {
+  .sidebar .side-top {
+    height: 70px;
+  }
+  .sidebar nav {
+    gap: 16px;
+  }
+  .nav-group button,
+  .side-bottom button {
+    min-height: 37px;
+  }
+  .side-bottom {
+    padding-block: 10px;
+  }
+  .nav-group {
+    gap: 3px;
+  }
+}
+@media (max-width: 1270px) {
+  .shell {
+    --side: 205px;
+    --gap: 16px;
+    --pad: 22px;
+  }
+  .nav-group button {
+    padding: 0 10px;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .metric {
+    padding: 17px 16px;
+    min-height: 120px;
+  }
+  .metric-label {
+    font-size: 12.6px;
+  }
+  .metric-icon {
+    width: 34px;
+    height: 34px;
+    top: 15px;
+    right: 14px;
+    border-radius: 10px;
+  }
+  .metric-icon svg {
+    width: 18px;
+  }
+  .chart-grid {
+    grid-template-columns: minmax(0, 1.57fr) minmax(314px, 1fr);
+  }
+  .chart-grid .surface-title {
+    padding-inline: 18px;
+  }
+  .breakdown {
+    padding-inline: 17px;
+    gap: 12px;
+  }
+  .breakdown-legend {
+    gap: 5px;
+  }
+  .trend {
+    margin-inline: 18px;
+  }
+  .data-table td,
+  .data-table th {
+    padding-inline: 10px;
+  }
+  .data-table td:first-child,
+  .data-table th:first-child {
+    padding-left: 17px;
+  }
+  .data-table td:last-child,
+  .data-table th:last-child {
+    padding-right: 15px;
+  }
+  .data-table {
+    font-size: 12.4px;
+  }
+  .ticket-table .cell-btn {
+    gap: 9px;
+  }
+  .ticket-table .client-cell .with-icon {
+    gap: 7px;
+  }
+  .ticket-table .cell-btn strong {
+    max-width: clamp(148px, 16.5vw, 228px);
+  }
+  .ticket-table .arrow-cell {
+    padding-right: 9px;
+    width: 25px;
+  }
+  .chart-legend {
+    gap: 12px;
+  }
+  .header-right {
+    gap: 13px;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .surface-title {
+    padding-inline: 17px;
+  }
+  .pad {
+    padding-inline: 17px;
+  }
+  .page-heading {
+    flex-wrap: wrap;
+  }
+  .config-grid {
+    grid-template-columns: minmax(425px, 1.2fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 961px) and (max-width: 1120px) {
+  .shell:not(.collapsed) {
+    --side: 192px;
+    --pad: 17px;
+    --gap: 14px;
+  }
+  .shell:not(.collapsed) .nav-group button {
+    font-size: 12.5px;
+  }
+  .shell:not(.collapsed) .sidebar nav {
+    padding-inline: 10px;
+  }
+  .shell:not(.collapsed) .metric-icon {
+    height: 28px;
+    width: 28px;
+    right: 11px;
+    top: 14px;
+  }
+  .shell:not(.collapsed) .metric-label {
+    max-width: calc(100% - 22px);
+    font-size: 12px;
+  }
+  .shell:not(.collapsed) .metric-help {
+    font-size: 11.5px;
+  }
+  .shell:not(.collapsed) .ticket-table .cell-btn {
+    align-items: start;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .shell:not(.collapsed) .ticket-table .avatar {
+    display: none;
+  }
+  .shell:not(.collapsed) .ticket-table .client-cell .with-icon {
+    white-space: normal;
+  }
+  .shell:not(.collapsed) .chart-grid {
+    grid-template-columns: minmax(0, 1.47fr) minmax(286px, 1fr);
+  }
+  .shell:not(.collapsed) .breakdown-legend button {
+    font-size: 12px;
+  }
+  .shell:not(.collapsed) .breakdown {
+    padding-inline: 14px;
+  }
+  .shell:not(.collapsed) .header-left {
+    gap: 11px;
+  }
+  .shell:not(.collapsed) .chart-legend {
+    gap: 8px;
+  }
+  .shell:not(.collapsed) .chart-legend button {
+    font-size: 11px;
+  }
+  .shell:not(.collapsed) .global-search kbd {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .shell {
+    --side: 0px;
+    --pad: 19px;
+  }
+  .sidebar {
+    width: 243px;
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition:
+      transform 0.17s ease,
+      visibility 0.17s;
+  }
+  .drawer .sidebar {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    background: #11183376;
+    z-index: 9;
+  }
+  .desktop {
+    display: none !important;
+  }
+  .topbar {
+    height: 61px;
+  }
+  .header-left {
+    gap: 10px;
+  }
+  .header-left .brand {
+    font-size: 21px;
+    color: var(--ink);
+    gap: 5px;
+  }
+  .header-left .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  .header-left .global-search {
+    margin-left: 6px;
+  }
+  .global-search kbd {
+    display: none;
+  }
+  .side-top .icon-btn {
+    color: white;
+  }
+  .side-top .icon-btn:hover {
+    background: #ffffff13;
+  }
+  .main main {
+    padding-top: 23px;
+  }
+  .ticket-table .cell-btn {
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+  }
+  .ticket-table .client-cell .avatar {
+    display: none;
+  }
+  .chart-grid {
+    grid-template-columns: minmax(0, 1.48fr) minmax(275px, 1fr);
+  }
+  .chart-grid .surface-title {
+    flex-wrap: wrap;
+  }
+  .breakdown {
+    padding-inline: 14px;
+  }
+  .metric-label {
+    font-size: 12px;
+  }
+  .metric-icon {
+    width: 29px;
+    height: 29px;
+    right: 11px;
+    top: 13px;
+  }
+  .metric-help {
+    font-size: 11.5px;
+  }
+  .metric-icon svg {
+    width: 16px;
+  }
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.7fr);
+  }
+  .main .page-heading h1 {
+    font-size: 25px;
+  }
+}
+@media (max-width: 800px) {
+  .shell {
+    --gap: 14px;
+    --pad: 16px;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .client-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .metric {
+    min-height: 111px;
+  }
+  .metric-icon {
+    width: 34px;
+    height: 34px;
+    right: 15px;
+    top: 15px;
+  }
+  .metric strong {
+    margin: 5px 0;
+  }
+  .chart-grid,
+  .two-columns,
+  .lab-grid,
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail-grid > .stack {
+    grid-row: 1;
+  }
+  .detail-grid .stack .details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+  .detail-grid .stack .details > div {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .preview-pane {
+    position: static;
+  }
+  .breakdown {
+    padding: 7px 21px 21px;
+    justify-content: center;
+    gap: 9%;
+  }
+  .donut {
+    width: 155px;
+  }
+  .breakdown-legend {
+    max-width: 230px;
+  }
+  .account > span:nth-child(2),
+  .account > svg {
+    display: none;
+  }
+  .ticket-table,
+  .ticket-table tbody,
+  .ticket-table tr {
+    display: block;
+  }
+  .ticket-table thead {
+    display: none;
+  }
+  .ticket-table tr {
+    padding: 14px 18px;
+    border-top: 1px solid var(--divider);
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px 13px;
+    align-items: center;
+  }
+  .ticket-table td,
+  .ticket-table tr td:first-child {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: auto;
+    width: auto !important;
+    border: 0;
+    padding: 0 !important;
+  }
+  .ticket-table tr td:first-child {
+    grid-column: 1/3;
+  }
+  .ticket-table tr td.time-cell {
+    grid-column: 3;
+    grid-row: 1;
+    justify-content: flex-end;
+    font-size: 11.5px;
+  }
+  .ticket-table .cell-btn {
+    flex-direction: row;
+    align-items: center;
+    font-size: 13px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ticket-table .cell-btn strong,
+  .ticket-table .cell-btn span {
+    max-width: 100%;
+  }
+  .ticket-table tr .arrow-cell {
+    display: none;
+  }
+  .ticket-table .client-cell {
+    font-size: 12px;
+  }
+  .ticket-table .client-cell .with-icon,
+  .ticket-table .client-cell .with-icon > span {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .ticket-table .priority {
+    font-size: 11.8px;
+  }
+  .ticket-table .badge {
+    font-size: 11.3px;
+  }
+  .surface-title {
+    flex-wrap: wrap;
+  }
+  .page-heading > .actions {
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+}
+@media (max-width: 620px) {
+  .shell {
+    --gap: 13px;
+    --pad: 14px;
+  }
+  .main main {
+    padding-top: 20px;
+    padding-bottom: 27px;
+  }
+  .topbar {
+    gap: 7px;
+    padding-inline: 13px;
+  }
+  .header-right {
+    gap: 7px;
+  }
+  .header-left {
+    gap: 6px;
+  }
+  .header-right .vert-rule,
+  .global-search span,
+  .initial-password span {
+    display: none;
+  }
+  .header-left .global-search {
+    flex: none;
+    width: 32px;
+    justify-content: center;
+    margin-left: auto;
+  }
+  .initial-password {
+    padding: 0 8px;
+  }
+  .account .avatar {
+    width: 32px;
+    height: 32px;
+  }
+  .popup {
+    position: fixed;
+    top: 56px;
+    right: 12px;
+    width: min(320px, calc(100vw - 24px));
+  }
+  .main .page-heading h1 {
+    font-size: 24px;
+  }
+  .page-heading {
+    gap: 14px;
+    margin-bottom: 2px;
+    align-items: flex-start;
+  }
+  .page-heading > .actions {
+    align-self: flex-start;
+  }
+  .page-heading .subtitle {
+    font-size: 12.4px;
+    max-width: 95vw;
+  }
+  .dashboard .page-heading {
+    flex-direction: column;
+  }
+  .dashboard .page-heading > .actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .page-heading .period select {
+    font-size: 12px;
+    padding-left: 31px !important;
+    padding-right: 28px;
+    min-width: 0;
+  }
+  .page-heading .period > svg:first-child {
+    left: 9px;
+  }
+  .dashboard .page-heading .btn {
+    padding: 8px 12px;
+    white-space: nowrap;
+    font-size: 12.4px;
+    min-height: 39px;
+    gap: 5px;
+  }
+  .metrics {
+    gap: 10px;
+  }
+  .client-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .client-metrics > :last-child {
+    grid-column: 1/-1;
+  }
+  .metric {
+    padding: 13px 12px;
+    min-height: 104px;
+  }
+  .metric-label {
+    font-size: 11.9px;
+    letter-spacing: -0.25px;
+  }
+  .metric strong {
+    font-size: 27px;
+    margin: 7px 0;
+  }
+  .metric-icon {
+    width: 30px;
+    height: 30px;
+    right: 12px;
+    top: 36px;
+  }
+  .metric-icon svg {
+    width: 17px;
+  }
+  .metric-help {
+    font-size: 11.3px;
+    letter-spacing: -0.2px;
+  }
+  .metric-link {
+    display: none;
+  }
+  .surface,
+  .metric {
+    border-radius: 12px;
+  }
+  .chart-grid .surface-title,
+  .surface-title {
+    padding: 16px 15px 13px;
+    gap: 9px;
+  }
+  .surface-title h2 {
+    font-size: 15.3px;
+  }
+  .chart-legend {
+    gap: 10px;
+  }
+  .chart-legend button {
+    font-size: 10.9px;
+    gap: 5px;
+  }
+  .chart-legend i {
+    width: 7px;
+    height: 7px;
+  }
+  .trend {
+    height: 184px;
+    margin: 0 14px 11px;
+  }
+  .trend-svg {
+    height: 184px;
+  }
+  .breakdown {
+    padding: 8px 18px 19px;
+    gap: 8%;
+  }
+  .donut {
+    width: 45%;
+  }
+  .donut strong {
+    font-size: 25px;
+  }
+  .breakdown-legend {
+    gap: 3px;
+  }
+  .breakdown-legend button {
+    font-size: 12px;
+  }
+  .ticket-table tr {
+    padding: 14px 14px;
+    gap: 10px 8px;
+  }
+  .ticket-table .protocol {
+    font-size: 11px;
+  }
+  .ticket-table .cell-btn {
+    gap: 7px;
+    font-size: 12.2px;
+  }
+  .ticket-table .client-cell {
+    font-size: 11px;
+  }
+  .ticket-table .priority {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .ticket-table .badge {
+    font-size: 10.3px;
+    min-height: 22px;
+    padding: 4px 7px;
+  }
+  .ticket-table .time-cell {
+    font-size: 11px !important;
+  }
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  .wan-box .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail-grid .stack .details {
+    grid-template-columns: 1fr;
+  }
+  .modal-body,
+  .modal-title,
+  .modal-foot {
+    padding: 16px;
+  }
+  .modal-title h2 {
+    font-size: 17px;
+  }
+  .modal-body {
+    font-size: 13px;
+  }
+  .check-array {
+    grid-template-columns: 1fr;
+  }
+  .modal-foot .btn {
+    font-size: 12.5px;
+  }
+  dialog {
+    max-height: 95dvh;
+  }
+  .searchbox {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  .toolbar {
+    padding: 13px;
+    gap: 8px;
+  }
+  .toolbar .select {
+    max-width: 100%;
+    flex: 1;
+  }
+  .toolbar .select > select {
+    width: 100%;
+    text-overflow: ellipsis;
+    min-width: 125px;
+    max-width: none;
+    font-size: 12px;
+  }
+  .segments button {
+    font-size: 11.75px;
+    padding: 7px 9px;
+  }
+  .details {
+    padding-inline: 15px;
+  }
+  .messages,
+  .composer {
+    padding-inline: 15px;
+  }
+  .message-event {
+    margin-left: 0;
+  }
+  .msg-meta span {
+    font-size: 10.7px;
+  }
+  .pad,
+  .list-btn {
+    padding-inline: 15px;
+  }
+  .btn {
+    font-size: 12.5px;
+    padding: 8px 12px;
+  }
+  .login-card {
+    padding: 24px 20px;
+  }
+  .login-page {
+    padding: 16px;
+  }
+  .measure {
+    grid-template-columns: 1.3fr 1fr 1fr auto;
+    gap: 5px;
+  }
+  .measure input {
+    padding-inline: 6px !important;
+  }
+}
+@media (max-width: 380px) {
+  .dashboard .page-heading > .actions {
+    gap: 5px;
+  }
+  .dashboard .page-heading .btn {
+    padding: 7px;
+    font-size: 11.8px;
+  }
+  .page-heading .period > svg:first-child {
+    display: none;
+  }
+  .page-heading .period select {
+    padding-left: 9px !important;
+  }
+  .chart-grid .trend-card .surface-title {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .breakdown {
+    gap: 6%;
+  }
+  .metric-help {
+    font-size: 10.6px;
+  }
+  .metric-label {
+    font-size: 11.55px;
+  }
+  .toolbar .select {
+    flex: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (min-width: 961px) and (max-height: 810px) {
+  .main main {
+    padding-top: 20px;
+  }
+  .shell {
+    --gap: 15px;
+  }
+  .metric {
+    min-height: 109px;
+    padding-block: 14px;
+  }
+  .metric strong {
+    font-size: 28px;
+    margin: 6px 0 4px;
+  }
+  .trend {
+    height: 179px;
+    margin-block: 3px 15px;
+  }
+  .donut {
+    max-width: 166px;
+  }
+  .chart-grid .surface-title,
+  .surface-title {
+    padding-block: 16px 12px;
+  }
+  .topbar {
+    height: 61px;
+  }
+  .breakdown {
+    padding-block: 12px 20px;
+  }
+}
+@media (max-width: 800px) {
+  .record-table,
+  .record-table tbody {
+    display: block;
+  }
+  .record-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .record-table tr {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    align-items: stretch;
+    position: relative;
+    margin: 0;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .record-table tr td,
+  .record-table tr td:first-child,
+  .record-table tr td:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    white-space: normal;
+    height: auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    border: none;
+  }
+  .record-table td > div,
+  .record-table td > span,
+  .record-table td > button {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .record-table td .filename {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .record-table td:first-child .multiline {
+    min-width: 0;
+  }
+  .record-table td:nth-child(2)::before {
+    content: var(--label-2);
+  }
+  .record-table td:nth-child(3)::before {
+    content: var(--label-3);
+  }
+  .record-table td:nth-child(4)::before {
+    content: var(--label-4);
+  }
+  .record-table td:nth-child(5)::before {
+    content: var(--label-5);
+  }
+  .record-table td:nth-child(6)::before {
+    content: var(--label-6);
+  }
+  .record-table td::before {
+    color: var(--muted);
+    font-size: 12px;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .record-table td:empty {
+    display: none;
+  }
+  .record-table td:first-child {
+    margin-bottom: 3px;
+  }
+  .record-table td:not(:first-child),
+  .record-table td:not(:first-child) .multiline {
+    text-align: right;
+  }
+  .record-table td:not(:first-child) .link {
+    text-align: right;
+  }
+  .record-table tr.clickable td:first-child {
+    padding-right: 18px;
+  }
+  .record-table tr.clickable td:last-child:has(> svg) {
+    position: absolute;
+    top: 17px;
+    right: 15px;
+  }
+  .record-table td .actions {
+    gap: 12px;
+  }
+  .record-table td .icon-btn {
+    background: #f4f5fa;
+    width: 38px;
+    height: 35px;
+  }
+  .record-table td .wrap-text {
+    white-space: normal;
+    min-width: 0;
+  }
+}

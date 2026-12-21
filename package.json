@@ -1,0 +1,47 @@
+{
+  "name": "nexo-redes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.14"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build --configLoader native",
+    "start": "vite build --configLoader native && node server/index.ts",
+    "dev": "npm start",
+    "serve": "node server/index.ts",
+    "parar": "node scripts/stop.ts",
+    "test": "node --test tests/*.test.ts",
+    "test:ui": "playwright test",
+    "test:ia": "node scripts/check-ai.ts",
+    "verify": "npm run build && npm test && npm run test:ui",
+    "backup": "node scripts/backup.ts",
+    "restore": "node scripts/restore.ts",
+    "format": "prettier --write src server scripts shared tests vite.config.ts playwright.config.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.2.8",
+    "express": "5.2.1",
+    "helmet": "8.3.0",
+    "lucide-react": "0.468.0",
+    "otpauth": "9.4.1",
+    "qrcode": "1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.64.1",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.2",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

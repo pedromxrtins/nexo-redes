@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="404" viewBox="0 0 640 404" fill="none">
+ <defs>
+  <linearGradient id="wire" x1="0" y1="0" x2="1" y2="1">
+   <stop stop-color="#7467FF"/><stop offset=".52" stop-color="#BEACFF"/><stop offset="1" stop-color="#7B6AF1"/>
+  </linearGradient>
+  <linearGradient id="lid" x1="-104" y1="-54" x2="87" y2="56" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#CDC6FF"/><stop offset=".4" stop-color="#998AFF"/><stop offset="1" stop-color="#6051E1"/>
+  </linearGradient>
+  <linearGradient id="side"><stop stop-color="#7465D9"/><stop offset=".46" stop-color="#5343CB"/><stop offset=".501" stop-color="#8D77FF"/><stop offset=".56" stop-color="#403496"/><stop offset="1" stop-color="#322B76"/></linearGradient>
+  <linearGradient id="base"><stop stop-color="#4B478A"/><stop offset=".47" stop-color="#302B67"/><stop offset=".504" stop-color="#4F479C"/><stop offset=".558" stop-color="#211F54"/><stop offset="1" stop-color="#282558"/></linearGradient>
+  <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#423879"/><stop offset="1" stop-color="#25234A"/></linearGradient>
+  <radialGradient id="aura"><stop stop-color="#7251FA" stop-opacity=".38"/><stop offset="1" stop-color="#6259F3" stop-opacity="0"/></radialGradient>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+  <path id="pad" d="M0 -70 Q9 -70 18 -65 L121 -12 Q143 0 121 12 L18 65 Q0 74 -18 65 L-121 12 Q-143 0 -121 -12 L-18 -65 Q-9 -70 0 -70Z"/>
+  <path id="panel" d="M-132 0 V23 Q-132 29 -121 35 L-18 88 Q0 97 18 88 L121 35 Q132 29 132 23 V0 Z"/>
+  <g id="host">
+   <use href="#panel" fill="url(#base)" stroke="#6F68C2" stroke-width=".9"/>
+   <use href="#pad" fill="#3C337D" stroke="#A498FF" stroke-width="1.3"/>
+   <g transform="matrix(1 .51 0 1 -111 25)">
+    <g fill="#1A1942" stroke="#776ECA" stroke-width=".6">
+     <rect width="14" height="10" rx="1.4"/><rect x="18" width="14" height="10" rx="1.4"/>
+     <rect x="36" width="14" height="10" rx="1.4"/><rect x="54" width="14" height="10" rx="1.4"/>
+    </g>
+    <rect x="79" y="3" width="17" height="4" rx="2" fill="#8CF1DF"/>
+   </g>
+   <g stroke="#141239" stroke-linecap="round" stroke-width="2.5">
+    <path d="M37 74l64-33 M37 79l64-33"/>
+   </g>
+  </g>
+  <g id="satellite">
+   <circle r="45" stroke="#998BF7" stroke-opacity=".23" stroke-dasharray="3 5"/>
+   <circle cy="3" r="35" fill="#191735" stroke="#7164CA"/>
+   <circle r="35" fill="url(#tile)" stroke="#A596FF" stroke-width="1.5"/>
+  </g>
+  <g id="point"><circle r="9" fill="#ACA0FF" opacity=".75" filter="url(#glow)"/><circle r="4" fill="#EEE9FF"/><circle r="6" stroke="#9486FC" stroke-width="1"/></g>
+  <g id="lines" stroke-linejoin="round">
+   <path d="M94 110V152L215 215 M546 110V152L425 215 M94 299V267L218 205 M546 299V267L422 205"/>
+   <path d="M213 208L156 179V112L240 70H286L320 52L354 70H400L484 112V179L427 208 M220 221L160 252V289L270 344H370L480 289V252L420 221" stroke-dasharray="4 7" opacity=".46"/>
+  </g>
+ </defs>
+ <ellipse cx="320" cy="221" rx="300" ry="177" fill="url(#aura)"/>
+ <g opacity=".34" stroke="#8174F9">
+  <path d="M5 202 L319 39L636 202L319 365Z" stroke-dasharray="2 9"/>
+  <path d="M137 205L320 111L503 205L320 297Z" transform="translate(0 57)"/>
+  <path d="M78 265L316 388L562 265M78 138L320 14L562 138" opacity=".6"/>
+ </g>
+ <use href="#lines" stroke="#7156FF" stroke-width="5" filter="url(#glow)" opacity=".65"/>
+ <use href="#lines" stroke="url(#wire)" stroke-width="1.8"/>
+ <use href="#point" x="156" y="184"/><use href="#point" x="482" y="185"/>
+ <use href="#point" x="141" y="243"/><use href="#point" x="510" y="249"/>
+ <use href="#point" x="320" y="52"/><use href="#point" x="320" y="344"/>
+ <g transform="translate(320 242)">
+  <use href="#pad" transform="translate(0 5) scale(1.14)" fill="#100E2B" opacity=".55" filter="url(#glow)"/>
+  <use href="#host"/>
+  <use href="#pad" transform="translate(0 -5)" fill="#B0A3FF" stroke="#A9A8FF" filter="url(#glow)"/>
+  <use href="#host" y="-32"/>
+  <use href="#pad" transform="translate(0 -37)" fill="#A99DFF" filter="url(#glow)"/>
+  <use href="#host" y="-64"/>
+  <use href="#pad" transform="translate(0 -69)" fill="#B0A5FF" filter="url(#glow)"/>
+  <use href="#panel" y="-96" fill="url(#side)" stroke="#9E92FF"/>
+  <use href="#pad" y="-96" fill="url(#lid)" stroke="#DBD6FF" stroke-width="1.7"/>
+  <use href="#pad" transform="translate(0 -96) scale(.9)" stroke="#E5DDFF" stroke-opacity=".44"/>
+  <g transform="matrix(2.22 .34 -.72 1.54 -30 -134)">
+   <path d="M3 31V14L11 9V27L3 32Z" fill="#EBE5FF"/>
+   <path d="M37 9V26L29 31V13L37 8Z" fill="#DACFFF"/>
+   <path d="M3 14L11.7 8.5a3 3 0 0 1 3.5.3L37 26l-8.7 5.5a3 3 0 0 1-3.5-.3Z" fill="white"/>
+  </g>
+  <g fill="#94FFEA"><ellipse cx="-103" cy="-62" rx="3" ry="3.8"/><ellipse cx="-93" cy="-57" rx="3" ry="3.8"/><ellipse cx="-83" cy="-52" rx="3" ry="3.8"/></g>
+ </g>
+ <g stroke="#E7E3FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(94 94)"><use href="#satellite"/><path d="M-8 10a9 9 0 0 1-2-18a12 12 0 0 1 23 4a7 7 0 0 1-1 14Z"/></g>
+  <g transform="translate(546 94)"><use href="#satellite"/><rect x="-15" y="-12" width="30" height="21" rx="3"/><path d="M0 9V14M-8 14H8"/></g>
+  <g transform="translate(94 307)"><use href="#satellite"/><path d="M0-16Q7-11 13-11V-1Q13 11 0 16Q-13 11-13-1V-11Q-7-11 0-16Z"/><path d="M-6 0l4 4 8-9" stroke="#77F5D2"/></g>
+  <g transform="translate(546 307)"><use href="#satellite"/><path d="M-16-6Q0-20 16-6M-11 0Q0-10 11 0M-6 6Q0 1 6 6"/><circle cy="12" r="2" fill="#E7E3FF" stroke="none"/></g>
+ </g>
+</svg>

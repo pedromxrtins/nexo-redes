@@ -1,0 +1,284 @@
+@import './layout.css';
+@import './workspace.css';
+@import './responsive.css';
+
+:root {
+  font-family: 'Inter Variable', Inter, 'Segoe UI', Arial, sans-serif;
+  color: #19223b;
+  background: #f6f7fb;
+  font-size: 14px;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --accent: #654fe4;
+  --accent-dark: #5340ca;
+  --accent-soft: #f1eeff;
+  --nav: #131a31;
+  --muted: #5f6e86;
+  --ink: #19223b;
+  --border: #e4e8f0;
+  --divider: #edf0f5;
+  --surface: #fff;
+  --bg: #f6f7fb;
+  --radius: 15px;
+  --shadow: 0 2px 4px rgba(22, 33, 64, 0.025);
+  --ease: 150ms ease;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+dl,
+dd,
+dt,
+pre,
+fieldset,
+legend {
+  padding: 0;
+  margin: 0;
+}
+body {
+  min-width: 320px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: inherit;
+}
+button,
+a,
+select,
+input[type='checkbox'],
+summary {
+  cursor: pointer;
+}
+button,
+a.btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background var(--ease),
+    color var(--ease),
+    box-shadow var(--ease),
+    border var(--ease);
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #9b91fd;
+  outline-offset: 2px;
+}
+input:not([type='checkbox']),
+select,
+textarea {
+  font-size: 13px;
+  width: 100%;
+  background: white;
+  border: 1px solid #dce1eb;
+  min-width: 0;
+  padding: 10px 11px;
+  border-radius: 8px;
+  box-shadow: 0 1px 1px #25335004;
+  line-height: 1.45;
+  transition:
+    border var(--ease),
+    box-shadow var(--ease);
+}
+input:not([type='checkbox']):focus,
+select:focus,
+textarea:focus {
+  outline: 0;
+  border-color: #9889f6;
+  box-shadow: 0 0 0 3px #725ce91a;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #6a7689;
+}
+input:disabled,
+select:disabled,
+input[readonly] {
+  color: #657088 !important;
+  background-color: #f5f6fa !important;
+  opacity: 1;
+}
+input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex: none;
+  margin: 0;
+}
+input[type='file']::file-selector-button {
+  border: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin-right: 9px;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  cursor: pointer;
+  font-weight: 570;
+}
+textarea {
+  resize: vertical;
+  min-height: 56px;
+}
+fieldset {
+  border: none;
+  min-inline-size: 0;
+}
+svg {
+  flex-shrink: 0;
+  display: block;
+}
+h1,
+h2,
+h3,
+h4,
+strong,
+b {
+  font-weight: 640;
+  color: var(--ink);
+}
+h1 {
+  font-size: 28px;
+  font-weight: 715;
+  letter-spacing: -1.02px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.43px;
+  font-weight: 665;
+}
+h3 {
+  font-size: 14px;
+  letter-spacing: -0.25px;
+  line-height: 1.5;
+}
+p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+code,
+pre,
+.code-input {
+  font-family: Consolas, 'Liberation Mono', monospace;
+}
+code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+small,
+.small,
+.hint {
+  font-size: 12px;
+  line-height: 1.5;
+}
+small,
+.muted,
+.hint {
+  color: var(--muted);
+}
+kbd {
+  border: 1px solid #e4e7ee;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #fff;
+  padding: 3px 6px;
+  line-height: 1;
+  color: #667287;
+  font:
+    500 11px 'Inter Variable',
+    sans-serif;
+  white-space: nowrap;
+}
+::selection {
+  background: #dcd6ff;
+  color: #241e4a;
+}
+:root .purple {
+  --fg: #6854e8;
+  --pale: #efecff;
+}
+:root .blue {
+  --fg: #387ce9;
+  --pale: #e9f2ff;
+}
+:root .orange {
+  --fg: #df821d;
+  --pale: #fff3df;
+}
+:root .teal {
+  --fg: #089f93;
+  --pale: #e1f8f4;
+}
+:root .green {
+  --fg: #137457;
+  --pale: #e2f7ee;
+}
+:root .red {
+  --fg: #b8344d;
+  --pale: #ffebee;
+}
+:root .gray {
+  --fg: #59667d;
+  --pale: #f0f3f7;
+}
+:root .pink {
+  --fg: #ab3677;
+  --pale: #fce7f3;
+}
+.avatar.teal {
+  color: #076f66;
+}
+.avatar.blue {
+  color: #235eb3;
+}
+.avatar.orange {
+  color: #985009;
+}
+.avatar.purple {
+  color: #5740bf;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
