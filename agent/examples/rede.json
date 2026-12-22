@@ -1,0 +1,60 @@
+{
+  "queueMB": 64,
+  "inventory": false,
+  "neighbors": false,
+  "targets": [
+    {
+      "uid": "borda",
+      "name": "MikroTik da unidade",
+      "type": "routeros",
+      "family": "router",
+      "ip": "192.0.2.1",
+      "address": "https://roteador.exemplo.test",
+      "credential": "leitura-roteador",
+      "timeout": 12
+    },
+    {
+      "uid": "wan1",
+      "name": "Provedor principal",
+      "type": "http",
+      "family": "link",
+      "address": "https://sonda.exemplo.test/status",
+      "sourceIP": "192.0.2.21",
+      "parent": "borda",
+      "port": "ether1",
+      "tags": { "router": "borda", "gateway": "198.51.100.1", "contains": "OK" },
+      "timeout": 9
+    },
+    {
+      "uid": "wan2",
+      "name": "Provedor de reserva",
+      "type": "http",
+      "family": "link",
+      "address": "https://sonda.exemplo.test/status",
+      "sourceIP": "192.0.2.22",
+      "parent": "borda",
+      "port": "ether2",
+      "tags": { "router": "borda", "gateway": "203.0.113.1", "contains": "OK" },
+      "timeout": 9
+    },
+    {
+      "uid": "switch",
+      "name": "Switch da unidade",
+      "type": "snmp",
+      "family": "switch",
+      "address": "192.0.2.2",
+      "parent": "borda",
+      "port": "ether3",
+      "credential": "leitura-switch",
+      "tags": { "ports": "1,2,7", "required": "1,7", "bridge.7": "7" }
+    },
+    {
+      "uid": "nobreak",
+      "name": "Energia do rack",
+      "type": "ups",
+      "family": "ups",
+      "address": "192.0.2.3",
+      "credential": "leitura-energia"
+    }
+  ]
+}

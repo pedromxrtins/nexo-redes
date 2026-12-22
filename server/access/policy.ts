@@ -123,6 +123,10 @@ export function can(c: Context, k: Permission) {
   const permissions = c.access.permissions
   return (
     permissions.includes(k) &&
+    (!k.startsWith('infra.') ||
+      (!c.access.external &&
+        permissions.includes('operations.technical') &&
+        permissions.includes('infra.access'))) &&
     (!k.startsWith('contracts.') || permissions.includes('contracts.access')) &&
     (!k.startsWith('clients.') || permissions.includes('clients.access')) &&
     (!k.startsWith('financial.') || permissions.includes('financial.access'))

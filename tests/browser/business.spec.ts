@@ -407,12 +407,14 @@ test('duplicação de perfil, exceções individuais, escopo e regra de aprovaç
     await x.asUser(page, 1, '#permissions')
     await main
       .locator('.access-card')
-      .filter({ hasText: 'Técnico' })
+      .filter({ has: page.getByText('Técnico', { exact: true }) })
       .getByRole('button', { name: 'Duplicar' })
       .click()
     await field('Nome do perfil').fill('Técnico de consulta')
     await save()
-    const card = main.locator('.access-card').filter({ hasText: 'Técnico de consulta' })
+    const card = main
+      .locator('.access-card')
+      .filter({ has: page.getByText('Técnico de consulta', { exact: true }) })
     await card.getByRole('button', { name: 'Editar perfil' }).click()
     await dialog.getByRole('textbox', { name: /Buscar permissão/ }).fill('contracts.hours.register')
     await field(/contracts\.hours\.register/).uncheck()

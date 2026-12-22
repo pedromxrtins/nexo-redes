@@ -18,6 +18,7 @@ import {
   LogOut,
   Menu,
   Monitor,
+  RadioTower,
   PanelLeft,
   Router,
   Satellite,
@@ -40,6 +41,7 @@ const links: Record<Page, [string, LucideIcon]> = {
   financial: ['Financeiro', WalletCards],
   permissions: ['Permissões', ShieldCheck],
   inventory: ['Inventário', Monitor],
+  monitor: ['Monitoramento', RadioTower],
   tasks: ['Pendências', ClipboardCheck],
   backups: ['Backups', Archive],
   diagnostic: ['Diagnóstico', Activity],
@@ -49,12 +51,13 @@ const links: Record<Page, [string, LucideIcon]> = {
   audit: ['Auditoria', History],
 }
 const groups: [string, Page[]][] = [
-  ['Operação', ['overview', 'tickets', 'inventory', 'tasks']],
+  ['Operação', ['overview', 'tickets', 'monitor', 'inventory', 'tasks']],
   ['Gestão', ['companies', 'contracts', 'financial']],
   ['Ferramentas', ['backups', 'diagnostic', 'config', 'rentals']],
   ['Administração', ['team', 'permissions', 'audit']],
 ]
 export function allowed(page: Page, role: string, rentals: boolean, a: Access) {
+  if (page === 'monitor') return role !== 'client' && permitted(a, 'infra.access')
   if (page === 'contracts') return permitted(a, 'contracts.access')
   if (page === 'companies') return permitted(a, 'clients.view')
   if (page === 'financial') return permitted(a, 'financial.access')
@@ -89,8 +92,9 @@ function Help() {
             </p>
             <h3>Ferramentas de rede</h3>
             <p>
-              Use exportações revisadas no diagnóstico e teste propostas de configuração em bancada. O
-              Nexo não acessa os roteadores.
+              Na central de monitoramento, vincule agentes por unidade e acompanhe a última leitura. O
+              configurador gera propostas para bancada. As intervenções exigem um perfil local e aprovação
+              no portal.
             </p>
           </>
         ) : (

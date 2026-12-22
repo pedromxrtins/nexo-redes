@@ -1,6 +1,9 @@
 import type { Permission } from '../../shared/permissions.ts'
 // Autorização adicional sobre campos ou ações compartilhadas. As rotas principais são registradas em guard().
 export const fieldGuards: Partial<Record<Permission, string>> = {
+  'infra.links.cost': 'GET e PUT /api/infra/links · mensalidade, com acesso independente ao Financeiro',
+  'infra.actions.restore': 'POST /api/infra/nodes/:id/jobs · restaurar versão compatível',
+  'infra.actions.update': 'POST /api/infra/nodes/:id/jobs · atualizar binário assinado',
   'contracts.commercial.update':
     'POST /api/contracts, /api/proposals e operações de edição, aditivo e renovação · valor e reajuste',
   'contracts.commercial.discount': 'Mesmas gravações · desconto comercial',

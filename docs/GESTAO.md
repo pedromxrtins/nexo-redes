@@ -1,8 +1,10 @@
 # Guia de gestão da TechPF
 
-[Início](../README.md) · [Operação e cópias](OPERACAO.md) · [Matriz de permissões](MATRIZ-DE-PERMISSOES.md) · [Homologação](HOMOLOGACAO.md)
+[Início](../README.md) · [Operação e cópias](OPERACAO.md) · [Matriz de permissões](MATRIZ-DE-PERMISSOES.md) · [Homologação de gestão](HOMOLOGACAO.md) · [Integração com o monitoramento](ACEITE-INFRAESTRUTURA.md)
 
 A barra lateral reúne **Clientes**, **Contratos** e **Financeiro** em Gestão. Um mesmo cliente pode ter contratos simultâneos e receber atendimentos avulsos. O cadastro, o acordo e a cobrança têm fichas próprias.
+
+Em **Monitoramento**, os equipamentos observados podem ser vinculados aos ativos já cadastrados na unidade. O chamado pode receber a cobertura e o SLA de um único contrato ativo aplicável. Se houver mais de um, confira o vínculo manualmente. A descoberta de um equipamento não cria obrigação de cobrança. Para ampliar cobertura, revise o contrato e formalize o aditivo conforme o caso.
 
 ## Primeiro atendimento
 

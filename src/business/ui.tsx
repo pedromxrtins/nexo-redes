@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, useRef, useLayoutEffect, type ReactNode } from 'react'
 import { ChevronDown, Download, FileText, LoaderCircle, ShieldCheck, type LucideIcon } from 'lucide-react'
 import type { Access, Permission } from '../../shared/permissions.ts'
 import type { DocumentInfo } from '../../shared/clients.ts'
@@ -21,6 +21,8 @@ export function allowed(a: Access, key: Permission) {
   const set = a.permissions
   return (
     set.includes(key) &&
+    (!key.startsWith('infra.') ||
+      (!a.external && set.includes('operations.technical') && set.includes('infra.access'))) &&
     (!key.startsWith('financial.') || set.includes('financial.access')) &&
     (!key.startsWith('contracts.') || set.includes('contracts.access')) &&
     (!key.startsWith('clients.') || set.includes('clients.access'))
@@ -84,8 +86,18 @@ export function Tabs({
   onPick: (v: string) => void
   label?: string
 }) {
+  const nav = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const el = nav.current
+    const item = el?.querySelector('[aria-current]')
+    if (!el || !item || el.scrollWidth <= el.clientWidth) return
+    const box = el.getBoundingClientRect(),
+      tab = item.getBoundingClientRect()
+    if (tab.left < box.left || tab.right > box.right)
+      el.scrollLeft += tab.left - box.left - (box.width - tab.width) / 2
+  }, [active])
   return (
-    <nav className="biz-tabs" aria-label={label}>
+    <nav ref={nav} className="biz-tabs" aria-label={label}>
       {items.map(
         (t) =>
           t && (

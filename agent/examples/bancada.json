@@ -1,0 +1,34 @@
+{
+  "targets": [
+    {
+      "uid": "borda",
+      "name": "Roteador de bancada",
+      "type": "routeros",
+      "family": "router",
+      "address": "https://bancada.exemplo.test",
+      "credential": "gestao-local",
+      "timeout": 10,
+      "tags": {
+        "serial": "SERIE-FICTICIA",
+        "model": "MODELO-DE-BANCADA",
+        "firmware": "7.0-EXEMPLO",
+        "management": "confirmed",
+        "recovery": "verified"
+      },
+      "profiles": [
+        {
+          "id": "preparar-dual-wan",
+          "kind": "dual-wan",
+          "title": "Preparar duas WANs e duas VLANs com VPN",
+          "changes": [
+            { "resource": "route", "id": "*1", "field": "distance", "value": "1" },
+            { "resource": "route", "id": "*2", "field": "distance", "value": "2" },
+            { "resource": "vlan", "id": "*3", "field": "vlan", "value": "10" },
+            { "resource": "vlan", "id": "*4", "field": "vlan", "value": "20" },
+            { "resource": "wireguard", "id": "*5", "field": "port", "value": "51820" }
+          ]
+        }
+      ]
+    }
+  ]
+}

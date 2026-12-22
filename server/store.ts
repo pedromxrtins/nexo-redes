@@ -1,4 +1,5 @@
-import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
+import { upgradeMonitoring } from './infra/migration.ts'
+import { DatabaseSync, type SQLInputValue, type StatementSync } from 'node:sqlite'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
@@ -24,6 +25,8 @@ export const denied = () => {
 }
 export type Options = {
   directory: string
+  installers?: string
+  releases?: string
   rentalsEnabled: boolean
   model?: string
   localAI?: boolean
@@ -48,7 +51,7 @@ export class Store {
     if (this.key.length !== 32) throw new Error('Chave local inválida.')
     this.db = new DatabaseSync(dbPath, { enableDoubleQuotedStringLiterals: false })
     const version = this.one<{ user_version: number }>('PRAGMA user_version')?.user_version
-    if (version !== 0 && version !== 1 && version !== 2 && version !== 3)
+    if (version !== 0 && version !== 1 && version !== 2 && version !== 3 && version !== 4)
       throw new Error('Versão de banco incompatível.')
     if (
       version !== 0 &&
@@ -67,12 +70,13 @@ export class Store {
       })
     this.db.exec(readFileSync(new URL('schema.sql', import.meta.url), 'utf8'))
     this.tx(() => {
-      for (const domain of ['access', 'clients', 'contracts', 'financial']) {
+      for (const domain of ['access', 'clients', 'contracts', 'financial', 'infra']) {
         this.db.exec(readFileSync(new URL('./' + domain + '/schema.sql', import.meta.url), 'utf8'))
       }
-      if (version !== 3)
+      if (version! < 3)
         this.db.exec(readFileSync(new URL('./access/defaults.sql', import.meta.url), 'utf8'))
-      this.db.exec('PRAGMA user_version=3')
+      if (version !== 4) upgradeMonitoring(this.db)
+      this.db.exec('PRAGMA user_version=4')
     })
     for (const [key, value] of [
       ['mode', 'private'],
@@ -85,14 +89,26 @@ export class Store {
       }
     }
   }
+  // Reutilização por conexão das consultas parametrizadas repetidas a cada sensor.
+  private readonly monitoringStatements = new Map<string, StatementSync>()
+  private statement(sql: string) {
+    if (!/\bnd_/.test(sql)) return this.db.prepare(sql)
+    const current = this.monitoringStatements.get(sql)
+    if (current) return current
+    const statement = this.db.prepare(sql)
+    if (this.monitoringStatements.size >= 160)
+      this.monitoringStatements.delete(this.monitoringStatements.keys().next().value!)
+    this.monitoringStatements.set(sql, statement)
+    return statement
+  }
   one<T>(sql: string, ...args: SQLInputValue[]): T | undefined {
-    return this.db.prepare(sql).get(...args) as T | undefined
+    return this.statement(sql).get(...args) as T | undefined
   }
   all<T>(sql: string, ...args: SQLInputValue[]): T[] {
-    return this.db.prepare(sql).all(...args) as T[]
+    return this.statement(sql).all(...args) as T[]
   }
   run(sql: string, ...args: SQLInputValue[]) {
-    return this.db.prepare(sql).run(...args)
+    return this.statement(sql).run(...args)
   }
   add(sql: string, ...args: SQLInputValue[]) {
     return Number(this.run(sql, ...args).lastInsertRowid)
@@ -133,6 +149,7 @@ export class Store {
     return openSeal(this.key, context, data)
   }
   close() {
+    this.monitoringStatements.clear()
     this.db.close()
     this.key.fill(0)
   }

@@ -381,6 +381,14 @@ function Customer({ c }: { c: Company }) {
           .join(' · ')}
         back={() => p.go('companies')}
       >
+        {can('infra.access') && (
+          <Button
+            variant="secondary"
+            onClick={() => p.go('monitor', undefined, 'central|' + c.id + '|' + unit)}
+          >
+            Monitoramento
+          </Button>
+        )}
         {can('clients.update') && (
           <Button variant="secondary" icon={Pencil} onClick={() => p.show(<CompanyForm company={c} />)}>
             Editar cliente

@@ -1,3 +1,4 @@
+import { allowed as canAccess } from './business/ui.tsx'
 import { useState } from 'react'
 import {
   Activity,
@@ -229,6 +230,16 @@ function AssetDetail({ asset: a }: { asset: Asset }) {
   return (
     <>
       <Heading back={() => p.go('inventory')} title={a.name} subtitle={co.name + ' · ' + unit.name}>
+        {canAccess(p.access, 'infra.devices.view') && (
+          <Button
+            variant="secondary"
+            onClick={() =>
+              p.go('monitor', undefined, 'equipamentos|' + co.id + '|' + a.unitId + '|7|' + a.id)
+            }
+          >
+            Monitoramento
+          </Button>
+        )}
         {!client && (
           <Button variant="secondary" icon={Pencil} onClick={() => p.show(<AssetForm asset={a} />)}>
             Editar ficha

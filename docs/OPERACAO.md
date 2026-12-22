@@ -2,7 +2,7 @@
 
 [Voltar ao início](../README.md) · [Acesso local](http://127.0.0.1:4317) · [Recuperação do portal](#recuperação-do-portal)
 
-[Clientes, contratos e financeiro](GESTAO.md) · [Perfis e permissões](MATRIZ-DE-PERMISSOES.md) · [Homologação](HOMOLOGACAO.md)
+[Clientes, contratos e financeiro](GESTAO.md) · [Perfis e permissões](MATRIZ-DE-PERMISSOES.md) · [Homologação de gestão](HOMOLOGACAO.md) · [Agentes](AGENTE.md) · [Aceite de infraestrutura](ACEITE-INFRAESTRUTURA.md)
 
 ## Primeiro acesso
 
@@ -29,7 +29,7 @@ O convite define o tipo da conta e os vínculos originais. Use **Permissões →
 
 A sessão expira após 30 minutos sem atividade ou 12 horas no total. As alterações de conta em **Equipe e acessos** encerram as sessões da pessoa. As regras alteradas em **Permissões** valem na próxima requisição, inclusive com sessão aberta. **Revogar** bloqueia o acesso. Ao retirar uma empresa ou revogar uma conta, o administrador assume os chamados e as pendências em aberto que perderiam o responsável. Se o autor da alteração também perder a operação técnica, outro administrador ativo e habilitado recebe os itens. O histórico concluído fica preservado. **Redefinir acesso** gera outro convite, invalida senha e autenticador e mantém as empresas atribuídas.
 
-O acesso ao cofre externo é independente. Conceda e revogue as permissões também no cofre. O Nexo armazena apenas a referência informada e registra sua consulta. Consulte as práticas da [OWASP sobre segredos](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) e [isolamento entre empresas](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html).
+O acesso ao cofre externo é independente. Conceda e revogue as permissões também no cofre. Na ficha do inventário, o Nexo armazena a referência informada e registra sua consulta. As credenciais de leitura do monitoramento têm um [fluxo separado](AGENTE.md#credenciais-de-leitura), com finalidade, versão e uso autorizado. Consulte as práticas da [OWASP sobre segredos](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) e [isolamento entre empresas](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html).
 
 ## Rotina de atendimento
 
@@ -55,7 +55,9 @@ npm run backup -- copias\nexo-01.nexo
 npm run restore -- copias\nexo-01.nexo restauracao-01
 ```
 
-O arquivo inclui também os perfis, contratos, versões, documentos, cobranças, comprovantes e auditoria. A primeira operação pede uma senha de pelo menos 14 caracteres e confirmação. A restauração pede a mesma senha, valida a integridade da base, os vínculos e a leitura dos conteúdos protegidos. O destino precisa ser uma pasta inexistente. Sessões e convites não são restaurados. As contas ativadas continuam com a senha e o autenticador anteriores. Volte a convidar as pessoas com ativação pendente.
+O arquivo inclui também os perfis, contratos, versões, documentos, cobranças, comprovantes e auditoria. A primeira operação pede uma senha de pelo menos 14 caracteres e confirmação. A restauração pede a mesma senha, valida a integridade da base, os vínculos e a leitura dos conteúdos protegidos. O destino precisa ser uma pasta inexistente. Sessões e convites não são restaurados. A cópia inclui o estado da infraestrutura, as medições, o histórico criptografado das configurações e as credenciais de leitura protegidas. A restauração revoga os agentes antigos, encerra incidentes ativos e marca tarefas pendentes para revisão. Confirme a unidade, revogue as credenciais antigas nos equipamentos e faça novo pareamento. Os arquivos de estado de cada máquina não fazem parte desta cópia.
+
+As contas ativadas continuam com a senha e o autenticador anteriores. Volte a convidar as pessoas com ativação pendente.
 
 Para conferir a cópia em outra porta, abra uma nova janela de PowerShell na raiz do projeto e use um perfil separado do navegador. Feche esse terminal ao terminar para descartar as variáveis temporárias.
 
@@ -68,6 +70,14 @@ npm start
 Acesse [127.0.0.1:4328](http://127.0.0.1:4328). Confira um vínculo entre cliente, ficha, chamado e arquivo. Baixe uma versão e compare-a com a original. Confira um contrato, seu PDF, os valores recebidos e o saldo. Uma base restaurada em execução também processa rotinas. Mantenha a restauração de teste isolada das operações.
 
 Restrinja o acesso às pastas de dados e cópias, use proteção de disco e guarde uma cópia verificada fora do computador. Os conteúdos dos arquivos, referências do cofre e segredos de autenticação usam AES-256-GCM. A chave local `vault.key` fica junto do arquivo `nexo.sqlite`. As fichas, mensagens, metadados e registros da base local ficam legíveis para quem tem acesso à pasta. Não apague nem substitua a chave. Proteja também as pastas de teste restauradas.
+
+## Monitoramento de infraestrutura
+
+Use a ficha da unidade ou **Monitoramento → Agentes**. Escolha o sistema do coletor, confira o ZIP e emita o código para uma instalação autorizada. Acompanhe a primeira coleta em **Central**. A primeira política usa prévia de chamados. Teste a qualidade do alerta antes de mudar a política.
+
+Em **Equipamentos**, confira IP, série e fonte. Vincule o ativo e revise a cobertura contratual. Em **Topologia**, confirme as dependências físicas. Um dispositivo em estado desconhecido pode ser apenas uma entrada do cache. Uma instalação sem sinal informa uma lacuna na observação. Confira os dados independentes antes de concluir a causa.
+
+Para instruções de instalação, controle de credenciais, atualização, consentimento e registros de operação, consulte o [guia do agente](AGENTE.md). Confira as [evidências por meta](ACEITE-INFRAESTRUTURA.md) antes do piloto de campo.
 
 ## Diagnóstico de rede
 

@@ -1,5 +1,48 @@
 // Cada chave corresponde a uma autorização verificável pelo servidor.
+export const infraPermissions = {
+  'infra.support': ['Assistência remota', 'Solicitar e visualizar sessão assistida em um endpoint'],
+  'infra.access': [
+    'Monitoramento',
+    'Consultar a central de monitoramento e a disponibilidade das unidades',
+  ],
+  'infra.agents.view': ['Agentes', 'Ver instalações, versões e estado da fila'],
+  'infra.agents.pair': ['Agentes', 'Gerar código temporário de instalação'],
+  'infra.agents.revoke': ['Agentes', 'Revogar uma instalação ou código de pareamento'],
+  'infra.agents.policy': ['Agentes', 'Definir limites, manutenção e abertura automática de chamados'],
+  'infra.devices.view': ['Infraestrutura', 'Consultar descoberta, medições, serviços e topologia'],
+  'infra.devices.link': ['Infraestrutura', 'Identificar e vincular um ativo ao inventário'],
+  'infra.devices.map': ['Infraestrutura', 'Editar conexões confirmadas e localização'],
+  'infra.ipam.view': ['Infraestrutura', 'Consultar sub-redes, reservas e conflitos de IP'],
+  'infra.ipam.manage': ['Infraestrutura', 'Cadastrar sub-redes e reservar endereços'],
+  'infra.links.view': ['Provedores', 'Acompanhar provedores, SLA e contingência'],
+  'infra.links.manage': ['Provedores', 'Registrar contratos de link e parâmetros de serviço'],
+  'infra.links.cost': ['Provedores', 'Consultar e atualizar custo dos links'],
+  'infra.events.view': ['Monitoramento', 'Consultar eventos e incidentes correlacionados'],
+  'infra.events.manage': ['Monitoramento', 'Reconhecer e encerrar incidentes'],
+  'infra.events.ticket': ['Monitoramento', 'Abrir chamado a partir de incidente'],
+  'infra.secrets.manage': [
+    'Cofre técnico',
+    'Vincular, trocar e revogar credenciais por equipamento e finalidade',
+  ],
+  'infra.secrets.use': ['Cofre técnico', 'Autorizar uso de credencial por conector específico'],
+  'infra.config.view': [
+    'Configurações técnicas',
+    'Consultar e comparar versões protegidas de configuração',
+  ],
+  'infra.config.export': ['Configurações técnicas', 'Exportar cópia técnica de configuração'],
+  'infra.actions.view': ['Mudanças técnicas', 'Ver operações disponíveis e histórico de execuções'],
+  'infra.actions.plan': ['Mudanças técnicas', 'Preparar intervenções para um equipamento'],
+  'infra.actions.approve': ['Mudanças técnicas', 'Autorizar um plano específico para a janela indicada'],
+  'infra.actions.stop': ['Mudanças técnicas', 'Cancelar entrega ou solicitar interrupção'],
+  'infra.actions.restore': ['Mudanças técnicas', 'Solicitar retorno às condições salvas'],
+  'infra.actions.update': ['Mudanças técnicas', 'Planejar atualização assinada de um agente'],
+  'infra.diagnostics': ['Inteligência técnica', 'Analisar evidências e solicitar parecer assistido'],
+  'infra.reports': ['Inteligência técnica', 'Exportar documentação e desempenho por unidade'],
+  'infra.audit': ['Monitoramento', 'Consultar auditoria de infraestrutura e uso de credenciais'],
+} as const
 export const permissions = {
+  ...infraPermissions,
+  'support.share': ['Assistência remota', 'Autorizar e compartilhar uma janela com o técnico da unidade'],
   'contracts.access': ['Cadastro', 'Acessar o módulo de Contratos'],
   'contracts.list': ['Cadastro', 'Listar contratos'],
   'contracts.view': ['Cadastro', 'Visualizar contrato'],
@@ -186,6 +229,7 @@ export type Access = {
 }
 export const may = (a: Access, k: Permission) => a.permissions.includes(k)
 export const externalCeiling: Permission[] = [
+  'support.share',
   'contracts.access',
   'contracts.list',
   'contracts.view',

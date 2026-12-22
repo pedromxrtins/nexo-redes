@@ -1,3 +1,5 @@
+import { installInfrastructure } from './infra/api.ts'
+import { installProtocol } from './infra/protocol.ts'
 import { protectTechnical } from './access/technical.ts'
 import { installContracts } from './contracts/api.ts'
 import { installSettings } from './contracts/settings.ts'
@@ -103,9 +105,11 @@ export function makeApp(db: Store) {
       next()
     },
   )
+  installProtocol(app, db)
   installAuth(app, db)
   const route = guard(app, db)
   installAccess(route)
+  installInfrastructure(route)
   installClients(route)
   installSettings(route)
   installContracts(route)

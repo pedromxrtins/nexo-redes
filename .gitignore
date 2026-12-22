@@ -21,3 +21,8 @@ playwright-report/
 test-results/
 tmp/
 coverage/
+/agent/nexo-agent*
+/agent/state/
+/agent/*.local.json
+/agent/*.exe
+*.bundle

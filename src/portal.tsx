@@ -8,6 +8,7 @@ export type Page =
   | 'financial'
   | 'permissions'
   | 'inventory'
+  | 'monitor'
   | 'tasks'
   | 'backups'
   | 'diagnostic'

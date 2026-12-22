@@ -1,6 +1,6 @@
 {
   "name": "nexo-redes",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,6 +15,12 @@
     "parar": "node scripts/stop.ts",
     "test": "node --test tests/*.test.ts",
     "test:ui": "playwright test",
+    "agent:sign": "node scripts/sign-agent.ts",
+    "agent:package": "node scripts/package-agent.ts",
+    "test:load": "node scripts/benchmark-infra.ts",
+    "test:pilot": "node --test tests/pilot-e2e.ts",
+    "test:service": "node --test tests/agent-service.ts",
+    "test:agent": "node --test tests/agent-e2e.ts",
     "test:ia": "node scripts/check-ai.ts",
     "matrix": "node scripts/matrix.ts",
     "verify": "npm run build && npm run matrix -- --check && npm run test:ui",
@@ -24,6 +30,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.2.8",
+    "docx": "9.19.0",
     "express": "5.2.1",
     "helmet": "8.3.0",
     "lucide-react": "0.468.0",
@@ -42,6 +49,7 @@
     "@types/qrcode": "1.5.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "fflate": "0.8.4",
     "prettier": "3.6.2",
     "typescript": "5.9.3",
     "vite": "7.3.8"

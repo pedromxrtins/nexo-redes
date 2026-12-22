@@ -1,3 +1,4 @@
+import { Requests } from './infra/Assistance.tsx'
 import { allowed } from './business/ui.tsx'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -391,6 +392,7 @@ export default function Dashboard() {
           </Button>
         </RegistrationAction>
       </Heading>
+      {client && allowed(p.access, 'support.share') && <Requests />}
       {!client && !p.companies.length && (
         <Info tone="purple" icon={Building2}>
           {p.access.permissions.includes('clients.access') &&

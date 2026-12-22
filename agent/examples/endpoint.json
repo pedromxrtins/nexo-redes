@@ -1,0 +1,26 @@
+{
+  "queueMB": 64,
+  "inventory": true,
+  "software": false,
+  "targets": [
+    {
+      "uid": "sistema",
+      "name": "Saúde da aplicação",
+      "type": "http",
+      "family": "service",
+      "address": "http://127.0.0.1:8181/health",
+      "parent": "self",
+      "tags": { "contains": "OK", "service": "Aplicação local" }
+    },
+    {
+      "uid": "banco",
+      "name": "Banco de dados",
+      "type": "prometheus",
+      "family": "service",
+      "address": "http://127.0.0.1:9187/metrics",
+      "parent": "self",
+      "tags": { "service": "Firebird" },
+      "metrics": { "serviceUp": "firebird_up", "connections": "firebird_connections" }
+    }
+  ]
+}

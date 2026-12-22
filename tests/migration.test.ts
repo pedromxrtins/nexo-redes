@@ -40,7 +40,7 @@ test('migração aditiva do esquema 2 preserva vínculos, endereços, sessão, c
   }
   const server = await instance(false, undefined, undefined, tmp.dir)
   try {
-    assert.equal(server.store.one<{ user_version: number }>('PRAGMA user_version')?.user_version, 3)
+    assert.equal(server.store.one<{ user_version: number }>('PRAGMA user_version')?.user_version, 4)
     assert.deepEqual(server.store.all('PRAGMA foreign_key_check'), [])
     const existing = new Client(server.base)
     existing.cookie = 'nexo_session=' + session
@@ -127,5 +127,65 @@ test('restauração comercial conserva PDF e comprovante, perfis, eventos, valor
     assert.deepEqual(restored.all('PRAGMA foreign_key_check'), [])
   } finally {
     restored.close()
+  }
+})
+test('migração do esquema 3 concede o novo módulo aos perfis originais sem promover cópias ou substituir restrições', (t) => {
+  const tmp = temporary()
+  t.after(tmp.remove)
+  const directory = join(tmp.dir, 'private')
+  mkdirSync(directory)
+  const key = randomBytes(32)
+  writeFileSync(join(directory, 'vault.key'), key)
+  const db = new DatabaseSync(join(directory, 'nexo.sqlite'))
+  let custom = ''
+  try {
+    for (const file of [
+      'schema',
+      'access/schema',
+      'clients/schema',
+      'contracts/schema',
+      'financial/schema',
+      'access/defaults',
+    ]) {
+      db.exec(readFileSync(new URL('../server/' + file + '.sql', import.meta.url), 'utf8'))
+    }
+    db.prepare("INSERT INTO meta VALUES('mode','private'),('keyId',?)").run(digest(key))
+    custom = String(
+      db.prepare("SELECT permissions FROM access_profiles WHERE code='admin'").get()!.permissions,
+    )
+    db.prepare(
+      "INSERT INTO access_profiles(code,name,permissions,revision) VALUES(NULL,'Cópia administrativa',?,1)",
+    ).run(custom)
+    db.prepare("UPDATE access_profiles SET revision=2,permissions=? WHERE code='tech'").run(
+      JSON.stringify(['operations.technical', 'clients.access']),
+    )
+    db.exec('PRAGMA user_version=3')
+  } finally {
+    db.close()
+  }
+  const options = { directory, rentalsEnabled: true }
+  for (let pass = 0; pass < 2; pass++) {
+    const store = new Store(options)
+    try {
+      const read = (name: string) =>
+        store.one<{ permissions: string; revision: number }>(
+          'SELECT permissions,revision FROM access_profiles WHERE name=?',
+          name,
+        )!
+      assert.equal(store.one<{ user_version: number }>('PRAGMA user_version')!.user_version, 4)
+      assert.ok(JSON.parse(read('Administrador').permissions).includes('infra.access'))
+      assert.equal(read('Administrador').revision, 2)
+      assert.equal(read('Cópia administrativa').permissions, custom)
+      assert.equal(read('Cópia administrativa').revision, 1)
+      assert.deepEqual(JSON.parse(read('Técnico').permissions), [
+        'operations.technical',
+        'clients.access',
+      ])
+      assert.equal(read('Técnico').revision, 2)
+      assert.ok(!read('Cliente').permissions.includes('support.share'))
+      assert.deepEqual(store.all('PRAGMA foreign_key_check'), [])
+    } finally {
+      store.close()
+    }
   }
 })

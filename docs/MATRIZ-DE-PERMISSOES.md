@@ -2,11 +2,87 @@
 
 Gerada por `npm run matrix` a partir de um banco novo, das rotas registradas pela aplicação e das respostas HTTP durante os testes. O processo interrompe a geração se faltar um dos três resultados esperados em qualquer rota da matriz.
 
-Há 168 permissões de usuário, 7 atribuições exclusivas do serviço e 189 rotas integradas ao controle granular, incluindo a administração de contas e a operação técnica. A conta, os vínculos e as restrições individuais são resolvidos a cada solicitação. Os perfis podem ser personalizados após a instalação.
+Há 199 permissões de usuário, 7 atribuições exclusivas do serviço e 230 rotas integradas ao controle granular, incluindo a administração de contas e a operação técnica. A conta, os vínculos e as restrições individuais são resolvidos a cada solicitação. Os perfis podem ser personalizados após a instalação.
 
 Cada coluna mostra a concessão inicial. O acesso efetivo ainda depende da entrada no módulo, da leitura do registro, dos clientes e unidades autorizados, da situação, dos campos e das regras de aprovação. O bloqueio individual prevalece. O portal externo recebe o subconjunto autorizado da sua unidade. Um administrador pode liberar expressamente a consulta contratual de outras unidades da mesma empresa. Chamados e inventário permanecem na unidade do convite. Documentos exigem compartilhamento.
 
 ## Perfis iniciais
+
+### Assistência remota
+
+| Permissão | Operação | Administrador | Diretoria | Comercial | Financeiro | Técnico | Cliente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `infra.support` | Solicitar e visualizar sessão assistida em um endpoint | Sim | — | — | — | — | — |
+| `support.share` | Autorizar e compartilhar uma janela com o técnico da unidade | Sim | — | — | — | — | — |
+
+### Monitoramento
+
+| Permissão | Operação | Administrador | Diretoria | Comercial | Financeiro | Técnico | Cliente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `infra.access` | Consultar a central de monitoramento e a disponibilidade das unidades | Sim | — | — | — | Sim | — |
+| `infra.events.view` | Consultar eventos e incidentes correlacionados | Sim | — | — | — | Sim | — |
+| `infra.events.manage` | Reconhecer e encerrar incidentes | Sim | — | — | — | Sim | — |
+| `infra.events.ticket` | Abrir chamado a partir de incidente | Sim | — | — | — | Sim | — |
+| `infra.audit` | Consultar auditoria de infraestrutura e uso de credenciais | Sim | — | — | — | — | — |
+
+### Agentes
+
+| Permissão | Operação | Administrador | Diretoria | Comercial | Financeiro | Técnico | Cliente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `infra.agents.view` | Ver instalações, versões e estado da fila | Sim | — | — | — | Sim | — |
+| `infra.agents.pair` | Gerar código temporário de instalação | Sim | — | — | — | — | — |
+| `infra.agents.revoke` | Revogar uma instalação ou código de pareamento | Sim | — | — | — | — | — |
+| `infra.agents.policy` | Definir limites, manutenção e abertura automática de chamados | Sim | — | — | — | — | — |
+
+### Infraestrutura
+
+| Permissão | Operação | Administrador | Diretoria | Comercial | Financeiro | Técnico | Cliente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `infra.devices.view` | Consultar descoberta, medições, serviços e topologia | Sim | — | — | — | Sim | — |
+| `infra.devices.link` | Identificar e vincular um ativo ao inventário | Sim | — | — | — | — | — |
+| `infra.devices.map` | Editar conexões confirmadas e localização | Sim | — | — | — | — | — |
+| `infra.ipam.view` | Consultar sub-redes, reservas e conflitos de IP | Sim | — | — | — | Sim | — |
+| `infra.ipam.manage` | Cadastrar sub-redes e reservar endereços | Sim | — | — | — | — | — |
+
+### Provedores
+
+| Permissão | Operação | Administrador | Diretoria | Comercial | Financeiro | Técnico | Cliente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `infra.links.view` | Acompanhar provedores, SLA e contingência | Sim | — | — | — | Sim | — |
+| `infra.links.manage` | Registrar contratos de link e parâmetros de serviço | Sim | — | — | — | — | — |
+| `infra.links.cost` | Consultar e atualizar custo dos links | Sim | — | — | — | — | — |
+
+### Cofre técnico
+
+| Permissão | Operação | Administrador | Diretoria | Comercial | Financeiro | Técnico | Cliente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `infra.secrets.manage` | Vincular, trocar e revogar credenciais por equipamento e finalidade | Sim | — | — | — | — | — |
+| `infra.secrets.use` | Autorizar uso de credencial por conector específico | Sim | — | — | — | — | — |
+
+### Configurações técnicas
+
+| Permissão | Operação | Administrador | Diretoria | Comercial | Financeiro | Técnico | Cliente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `infra.config.view` | Consultar e comparar versões protegidas de configuração | Sim | — | — | — | — | — |
+| `infra.config.export` | Exportar cópia técnica de configuração | Sim | — | — | — | — | — |
+
+### Mudanças técnicas
+
+| Permissão | Operação | Administrador | Diretoria | Comercial | Financeiro | Técnico | Cliente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `infra.actions.view` | Ver operações disponíveis e histórico de execuções | Sim | — | — | — | Sim | — |
+| `infra.actions.plan` | Preparar intervenções para um equipamento | Sim | — | — | — | — | — |
+| `infra.actions.approve` | Autorizar um plano específico para a janela indicada | Sim | — | — | — | — | — |
+| `infra.actions.stop` | Cancelar entrega ou solicitar interrupção | Sim | — | — | — | — | — |
+| `infra.actions.restore` | Solicitar retorno às condições salvas | Sim | — | — | — | — | — |
+| `infra.actions.update` | Planejar atualização assinada de um agente | Sim | — | — | — | — | — |
+
+### Inteligência técnica
+
+| Permissão | Operação | Administrador | Diretoria | Comercial | Financeiro | Técnico | Cliente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `infra.diagnostics` | Analisar evidências e solicitar parecer assistido | Sim | — | — | — | Sim | — |
+| `infra.reports` | Exportar documentação e desempenho por unidade | Sim | — | — | — | — | — |
 
 ### Cadastro
 
@@ -287,6 +363,9 @@ A tabela identifica autorizações que complementam as rotas. Inclui a administr
 
 | Permissão | Ponto de aplicação |
 | --- | --- |
+| `infra.links.cost` | GET e PUT /api/infra/links · mensalidade, com acesso independente ao Financeiro |
+| `infra.actions.restore` | POST /api/infra/nodes/:id/jobs · restaurar versão compatível |
+| `infra.actions.update` | POST /api/infra/nodes/:id/jobs · atualizar binário assinado |
 | `contracts.commercial.update` | POST /api/contracts, /api/proposals e operações de edição, aditivo e renovação · valor e reajuste |
 | `contracts.commercial.discount` | Mesmas gravações · desconto comercial |
 | `contracts.commercial.payment.update` | Mesmas gravações · periodicidade, forma e vencimento |
@@ -333,8 +412,10 @@ As colunas 401 e 403 correspondem às requisições diretas sem sessão e com a 
 | --- | --- | --- | --- | --- |
 | `DELETE /api/contracts/:id/documents/:fileId` | `contracts.documents.delete_draft` | 200 | Sim | Sim |
 | `DELETE /api/files/:id` | `operations.technical` | 200 | Sim | Sim |
+| `DELETE /api/infra/reservations/:id` | `infra.ipam.manage` | 200 | Sim | Sim |
 | `GET /api/access` | `access.view` | 200 | Sim | Sim |
 | `GET /api/access/audit` | `access.audit` | 200 | Sim | Sim |
+| `GET /api/assistance` | `support.share` | 200 | Sim | Sim |
 | `GET /api/cep/:code` | `clients.cep` | 200 | Sim | Sim |
 | `GET /api/companies` | `clients.access` | 200 | Sim | Sim |
 | `GET /api/companies/:id` | `clients.view` | 200 | Sim | Sim |
@@ -386,6 +467,22 @@ As colunas 401 e 403 correspondem às requisições diretas sem sessão e com a 
 | `GET /api/financial/receivables` | `financial.receivables.view` | 200 | Sim | Sim |
 | `GET /api/financial/receivables/:id` | `financial.receivables.view` | 200 | Sim | Sim |
 | `GET /api/financial/reports` | `financial.reports.view` | 200 | Sim | Sim |
+| `GET /api/infra/agents` | `infra.agents.view` | 200 | Sim | Sim |
+| `GET /api/infra/assistance/:key/view` | `infra.support` | 200 | Sim | Sim |
+| `GET /api/infra/audit` | `infra.audit` | 200 | Sim | Sim |
+| `GET /api/infra/events` | `infra.events.view` | 200 | Sim | Sim |
+| `GET /api/infra/installers` | `infra.agents.pair` | 200 | Sim | Sim |
+| `GET /api/infra/installers/:platform` | `infra.agents.pair` | 200 | Sim | Sim |
+| `GET /api/infra/jobs` | `infra.actions.view` | 200 | Sim | Sim |
+| `GET /api/infra/links` | `infra.links.view` | 200 | Sim | Sim |
+| `GET /api/infra/networks` | `infra.ipam.view` | 200 | Sim | Sim |
+| `GET /api/infra/nodes` | `infra.devices.view` | 200 | Sim | Sim |
+| `GET /api/infra/nodes/:id/assistance` | `infra.support` | 200 | Sim | Sim |
+| `GET /api/infra/nodes/:id/flows` | `infra.devices.view` | 200 | Sim | Sim |
+| `GET /api/infra/nodes/:id/history` | `infra.devices.view` | 200 | Sim | Sim |
+| `GET /api/infra/nodes/:id/versions/:versionId` | `infra.config.view` | 200 | Sim | Sim |
+| `GET /api/infra/nodes/:id/versions/:versionId/export` | `infra.config.export` | 200 | Sim | Sim |
+| `GET /api/infra/overview` | `infra.access` | 200 | Sim | Sim |
 | `GET /api/proposals` | `contracts.proposals.list` | 200 | Sim | Sim |
 | `GET /api/proposals/:id` | `contracts.proposals.view` | 200 | Sim | Sim |
 | `GET /api/proposals/:id/audit` | `contracts.audit.view` | 200 | Sim | Sim |
@@ -398,6 +495,8 @@ As colunas 401 e 403 correspondem às requisições diretas sem sessão e com a 
 | `POST /api/assets` | `operations.technical` | 201 | Sim | Sim |
 | `POST /api/assets/:id/files` | `operations.technical` | 201 | Sim | Sim |
 | `POST /api/assets/:id/vault/view` | `operations.technical` | 200 | Sim | Sim |
+| `POST /api/assistance/:key/decision` | `support.share` | 201 | Sim | Sim |
+| `POST /api/assistance/:key/frame` | `support.share` | 200 | Sim | Sim |
 | `POST /api/companies` | `clients.create` | 201 | Sim | Sim |
 | `POST /api/companies/:id/contacts` | `clients.contacts.manage` | 201 | Sim | Sim |
 | `POST /api/companies/:id/documents` | `clients.documents.upload` | 201 | Sim | Sim |
@@ -483,6 +582,22 @@ As colunas 401 e 403 correspondem às requisições diretas sem sessão e com a 
 | `POST /api/financial/receivables/:id/discounts` | `financial.discounts.apply` | 201 | Sim | Sim |
 | `POST /api/financial/receivables/:id/discounts/decision` | `financial.discounts.approve` | 201 | Sim | Sim |
 | `POST /api/financial/receivables/:id/receipts` | `financial.receipts.register` | 201 | Sim | Sim |
+| `POST /api/infra/agents` | `infra.agents.pair` | 201 | Sim | Sim |
+| `POST /api/infra/agents/:id/revoke` | `infra.agents.revoke` | 201 | Sim | Sim |
+| `POST /api/infra/assistance/:key/stop` | `infra.support` | 201 | Sim | Sim |
+| `POST /api/infra/incidents/:id/decision` | `infra.events.manage` | 201 | Sim | Sim |
+| `POST /api/infra/incidents/:id/ticket` | `infra.events.ticket` | 201 | Sim | Sim |
+| `POST /api/infra/jobs/:id/decision` | `infra.actions.approve` | 201 | Sim | Sim |
+| `POST /api/infra/jobs/:id/stop` | `infra.actions.stop` | 201 | Sim | Sim |
+| `POST /api/infra/networks` | `infra.ipam.manage` | 201 | Sim | Sim |
+| `POST /api/infra/networks/:id/reservations` | `infra.ipam.manage` | 201 | Sim | Sim |
+| `POST /api/infra/nodes/:id/assistance` | `infra.support` | 201 | Sim | Sim |
+| `POST /api/infra/nodes/:id/credentials/:secretId/permit` | `infra.secrets.use` | 201 | Sim | Sim |
+| `POST /api/infra/nodes/:id/credentials/:secretId/revoke` | `infra.secrets.manage` | 201 | Sim | Sim |
+| `POST /api/infra/nodes/:id/diagnostics` | `infra.diagnostics` | 200 | Sim | Sim |
+| `POST /api/infra/nodes/:id/jobs` | `infra.actions.plan` | 201 | Sim | Sim |
+| `POST /api/infra/reports` | `infra.reports` | 200 | Sim | Sim |
+| `POST /api/infra/updates` | `infra.actions.update` | 201 | Sim | Sim |
 | `POST /api/lab/summary` | `operations.technical` | 200 | Sim | Sim |
 | `POST /api/messages/:id/attachment` | `operations.technical` | 201 | Sim | Sim |
 | `POST /api/proposals` | `contracts.proposals.create` | 201 | Sim | Sim |
@@ -519,4 +634,9 @@ As colunas 401 e 403 correspondem às requisições diretas sem sessão e com a 
 | `PUT /api/contracts/settings/notices` | `contracts.notifications.configure` | 200 | Sim | Sim |
 | `PUT /api/contracts/spot/:companyId` | `contracts.pricing.assign` | 200 | Sim | Sim |
 | `PUT /api/financial/receivables/:id` | `financial.receivables.update` | 200 | Sim | Sim |
+| `PUT /api/infra/agents/:id/policy` | `infra.agents.policy` | 200 | Sim | Sim |
+| `PUT /api/infra/links/:id` | `infra.links.manage` | 200 | Sim | Sim |
+| `PUT /api/infra/nodes/:id/asset` | `infra.devices.link` | 200 | Sim | Sim |
+| `PUT /api/infra/nodes/:id/credentials` | `infra.secrets.manage` | 200 | Sim | Sim |
+| `PUT /api/infra/nodes/:id/topology` | `infra.devices.map` | 200 | Sim | Sim |
 | `PUT /api/units/:id` | `clients.units.manage` | 200 | Sim | Sim |

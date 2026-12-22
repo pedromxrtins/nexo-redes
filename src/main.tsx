@@ -1,3 +1,4 @@
+import Infrastructure from './infra/Infrastructure.tsx'
 import './styles.css'
 import Companies from './clients/Clients.tsx'
 import Contracts from './contracts/Contracts.tsx'
@@ -31,6 +32,7 @@ const screens = {
   overview: Dashboard,
   tickets: Tickets,
   inventory: Inventory,
+  monitor: Infrastructure,
   companies: Companies,
   contracts: Contracts,
   financial: Financial,

@@ -8,7 +8,7 @@ node -e "const [a,b]=process.versions.node.split('.').map(Number); process.exit(
 if errorlevel 1 goto node
 if not defined PORT set "PORT=4317"
 echo.
-echo    NEXO    Consultoria de redes
+echo    NEXO    Monitoramento, contratos e suporte
 echo.
 echo    1   Iniciar portal
 echo    2   Encerrar portal
@@ -17,7 +17,9 @@ echo.
 choice /C 123 /N /M "Escolha uma opcao: "
 if errorlevel 3 exit /b
 if errorlevel 2 goto encerrar
-if not exist "node_modules\vite\bin\vite.js" (
+node -e "const p=require('./package.json');try{for(const [name,version] of Object.entries({...p.dependencies,...p.devDependencies})){if(require('./node_modules/'+name+'/package.json').version!==version)process.exit(1)}}catch{process.exit(1)}"
+if errorlevel 1 (
+  echo Instalando as dependencias da versao atual...
   call npm.cmd ci --no-audit --no-fund
   if errorlevel 1 goto falha
 )

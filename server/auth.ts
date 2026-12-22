@@ -299,6 +299,7 @@ export function installAuth(app: Express, db: Store) {
       throw new Failure('A conta em uso mudou. Recarregue a página.', 401)
     res.locals.user = u
     res.locals.current = () => session.get(req, false)
+    res.locals.sessionHash = session.session(req)
     next()
   })
   app.post('/api/account/authenticator', async (req, res) => {

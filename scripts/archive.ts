@@ -28,7 +28,7 @@ function inspect(db: DatabaseSync, key: Buffer) {
   db.exec('PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON')
   const keyId = db.prepare("SELECT value FROM meta WHERE key='keyId'").get()?.value
   if (key.length !== 32 || digest(key) !== keyId) throw new Error('A chave local não corresponde à base.')
-  if (![1, 2, 3].includes(Number(db.prepare('PRAGMA user_version').get()?.user_version)))
+  if (![1, 2, 3, 4].includes(Number(db.prepare('PRAGMA user_version').get()?.user_version)))
     throw new Error('Versão de banco incompatível.')
   if (
     db.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok' ||
@@ -48,11 +48,21 @@ function inspect(db: DatabaseSync, key: Buffer) {
       throw new Error('Conteúdo de arquivo ausente ou inválido.')
     files++
   }
-  if (db.prepare('PRAGMA user_version').get()?.user_version === 3) {
+  if (Number(db.prepare('PRAGMA user_version').get()?.user_version) >= 3) {
     for (const row of db.prepare('SELECT id,bytes,content FROM business_files').iterate()) {
       if (openSeal(key, 'business:' + row.id, row.content as Uint8Array).length !== row.bytes)
         throw new Error('Um documento comercial não pôde ser validado.')
       files++
+    }
+  }
+  if (Number(db.prepare('PRAGMA user_version').get()?.user_version) >= 4) {
+    for (const v of db.prepare('SELECT nodeId,version,content FROM nd_versions').iterate()) {
+      openSeal(key, 'snapshot:' + v.nodeId + ':' + v.version, v.content as Uint8Array)
+    }
+    for (const s of db
+      .prepare('SELECT nodeId,purpose,version,content FROM nd_secrets WHERE content IS NOT NULL')
+      .iterate()) {
+      openSeal(key, 'nd-secret:' + s.nodeId + ':' + s.purpose + ':' + s.version, s.content as Uint8Array)
     }
   }
   for (const [table, col, context] of [
@@ -110,6 +120,9 @@ export async function createArchive(source: string, destination: string, passwor
       copy.exec(
         'PRAGMA journal_mode=DELETE;PRAGMA secure_delete=ON;DELETE FROM sessions;DELETE FROM invites;VACUUM;',
       )
+      if (Number(copy.prepare('PRAGMA user_version').get()?.user_version) >= 4) {
+        copy.exec('UPDATE nd_agents SET codeHash=NULL; DELETE FROM nd_nonce; DELETE FROM nd_permits;')
+      }
       result = inspect(copy, key)
     } finally {
       copy.close()
@@ -184,6 +197,19 @@ export async function restoreArchive(source: string, destination: string, passwo
     try {
       result = inspect(db, key)
       db.exec('DELETE FROM sessions;DELETE FROM invites;')
+      if (Number(db.prepare('PRAGMA user_version').get()?.user_version) >= 4) {
+        const now = Date.now()
+        db.exec('DELETE FROM nd_nonce; DELETE FROM nd_permits;')
+        db.prepare(
+          'UPDATE nd_agents SET codeHash=NULL,publicKey=NULL,revokedAt=? WHERE revokedAt IS NULL',
+        ).run(now)
+        db.prepare(
+          "UPDATE nd_jobs SET state='Revisão necessária',finishedAt=?,delivery=NULL,result='Base restaurada' WHERE finishedAt IS NULL",
+        ).run(now)
+        db.prepare(
+          "UPDATE nd_incidents SET closedAt=?,closeReason='Base restaurada, pareie novamente' WHERE closedAt IS NULL",
+        ).run(now)
+      }
       db.prepare(
         "INSERT INTO logs(action,createdAt) VALUES('Base restaurada em diretório isolado',?)",
       ).run(Date.now())
